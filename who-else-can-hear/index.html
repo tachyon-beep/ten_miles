@@ -307,7 +307,7 @@ function evCow(k){S.done.cow=1;render({place:'On the road',body:`<p>A cow at a f
  {label:'Nod to the cow and keep walking',fn:k}]});}
 function evRing(k){S.done.ring=1;render({place:'On the road',body:`<p>At the shut-down filling station, a payphone you didn't know was still connected starts to ring as you come level with it. It rings politely. It rings like it knows you're there.</p>`,choices:[
  {label:'Answer it',note:'Somebody wants to help.',fn:()=>render({place:'The payphone',body:`<p>"Channel 47, you're on the line!" says a bright voice: the Call-In Line. "Travis! We thought it might be you. Would you like a ride? There's a seat going up. It's no trouble."</p>`,choices:[
-   {label:'Say yes',note:costNote({h:2,x:'ride two stops up'}),fn:()=>{addHeard(2);addTime(10);S.epi.callin=1;const to=Math.min(S.wp+3,7);arrive(to,'A car is there before you\'ve hung up. The driver got a call ten minutes ago. "They said you\'d be ready," she says, pleased to be useful.');}},
+   {label:'Say yes',note:costNote({h:2,x:'ride two stops up'}),fn:()=>{addHeard(2);addTime(10);S.epi.callin=1;const to=Math.min(S.wp+3,8);arrive(to,'A car is there before you\'ve hung up. The driver got a call ten minutes ago. "They said you\'d be ready," she says, pleased to be useful.');}},
    {label:'Say no thank you and hang up',note:costNote({h:1}),fn:()=>{addHeard(1);k();}}]})},
  {label:'Let it ring',note:'It rings for exactly as long as you can hear it.',fn:k}]});}
 function evPorch(k){S.done.porch=1;render({place:'On the road',body:`<p>Every porch on this stretch has its light on. On one of them a woman in a bathrobe is holding a mug and waving it at you like a lantern. "You're the walker!" she calls. "Saw it on the news! Here, here." It's cocoa. It's mostly marshmallows.</p>`,choices:[{label:'Drink it on the step, thank her, go on',note:costNote({t:5,w:1}),fn:()=>{addTime(5);warm(1);S.epi.porch=1;k();}}]});}
@@ -406,8 +406,8 @@ function rideLen(){
 }
 function rideThree(){
   render({place:'The roadside',body:`<p>Three cars stop at once. A pickup with a dog in the bed. A minivan with a mother in it, a toddler asleep in the back and a thermos already held out the window. A sedan with the 47 audio playing loud enough to hear from the ditch: Ruth's voice, saying the road is closed.</p><p>All three drivers are thrilled. "You're the walker!" says the mother.</p>`,choices:[
-   {label:'The pickup with the dog',note:'one stop up · drafty but private',fn:()=>{S.epi.three=1;addTime(6);arrive(Math.min(S.wp+1,7),'The dog sits on your feet the whole way. The driver doesn\'t say one word, which is the nicest thing anybody\'s done for you all night.');}},
-   {label:'The minivan',note:costNote({w:3,x:'one stop up'}),fn:()=>{S.epi.three=1;addTime(8);warm(3);arrive(Math.min(S.wp+1,7),'The mother asks eleven questions. You answer the ones about the weather. She drops you off with a muffin and the strong suspicion you\'ve been mothered.');}},
+   {label:'The pickup with the dog',note:'one stop up · drafty but private',fn:()=>{S.epi.three=1;addTime(6);arrive(Math.min(S.wp+1,8),'The dog sits on your feet the whole way. The driver doesn\'t say one word, which is the nicest thing anybody\'s done for you all night.');}},
+   {label:'The minivan',note:costNote({w:3,x:'one stop up'}),fn:()=>{S.epi.three=1;addTime(8);warm(3);arrive(Math.min(S.wp+1,8),'The mother asks eleven questions. You answer the ones about the weather. She drops you off with a muffin and the strong suspicion you\'ve been mothered.');}},
    {label:'The sedan with the station on',note:costNote({h:1,w:2,x:'two stops up'}),fn:()=>{S.epi.three=1;addHeard(1);addTime(10);warm(2);arrive(Math.min(S.wp+2,8),'The driver turns the radio up "so you can hear the news". The news is about you. It\'s extremely reassuring. It says you\'re fine.');}}]});
 }
 function ruthClosed(){
