@@ -1,6 +1,6 @@
 # Ten Miles Up
 
-A grim, epic trail expedition across the 10.2 miles from the Kwik Stop in Bellweather past the lit main building below the dam and up the upper road to the Garnet Crossing relay mast. Channel 47 has been dark since 1997, and Mara keeps getting calls from it anyway. Nobody has a car. The cell phones get no signal. Morale is low.
+A grim, epic trail expedition across the 10.2 miles from the Kwik Stop in Bellweather past the lit main building below the dam and up the upper road to the Garnet Crossing relay mast. Channel 47 has been dark since 1997, and Mara keeps getting calls from it anyway. The only car is in pieces on Heather's repair bench. The cell phones get no signal. Morale is low.
 
 It's a throwaway browser game: one self-contained HTML file with no build step.
 
