@@ -98,7 +98,7 @@ const crawl=()=>S.heard>=3;
 
 /* ---------------- state changes ---------------- */
 function addTime(m){S.t+=m;}
-function chill(n){S.warmth=Math.max(0,Math.round((S.warmth-n)*2)/2);}
+function chill(n){S.warmth=Math.max(0,S.warmth-n);}
 function warm(n){S.warmth=Math.min(S.maxW,S.warmth+n);}
 function addHeard(n){
   if(n<=0)return; const before=S.heard; S.heard=Math.min(10,S.heard+n);
@@ -214,7 +214,7 @@ function walkChoice(){
 }
 function walk(n,d,t,w){
   addTime(t);chill(w);S.onFoot+=d;
-  if(S.warmth<=0){freeze(n);return;}
+  if(S.warmth<0.25){freeze(n);return;}
   const ev=walkEvent(n);
   if(ev){ev(()=>arrive(n,''));}
   else arrive(n,pick(['Your boots find a rhythm. The road finds a hill.','The cold gets in at the cuffs and starts making itself at home.','A truck passes going the other way, slows, decides you look like you know what you\'re doing, and doesn\'t stop.','Nothing happens for a mile, which in the Basin counts as scenery.']));
@@ -275,8 +275,8 @@ const LOC={
  bend:{listener:false,
   listenText:l=>'Wind, ice ticking in the gravel, the mast humming somewhere above you. For the first time all night, nothing at all can hear you. It\'s almost rude how quiet it is.',
   scene:()=>{const a=[];const salted=S.flags.salted;
-   a.push({label:'Walk the bend carefully',note:costNote({t:salted?38:55,w:-1,x:'1 mi'}),fn:()=>{addTime(salted?38:55);chill(1);S.onFoot+=1;if(S.warmth<=0){freeze(7);return;}arrive(7,salted?'Cal\'s salt crunches underfoot like a cereal nobody wants. You don\'t slip once.':'You go round the bend a step at a time, one hand on the guardrail, like an old man at a dance. It works.');}});
-   if(!salted)a.push({label:'Just walk it',note:costNote({t:38,w:-1,x:"1 mi · it is quite icy"}),fn:()=>{addTime(38);chill(1);S.onFoot+=1;if(Math.random()<.55){addTime(12);chill(1);S.epi.slipped=1;}if(S.warmth<=0){freeze(7);return;}arrive(7,S.epi.slipped?'You go down on the ice like a dropped tray. It takes a while to get up with dignity, and in the end you get up without it. Nobody saw. That\'s something.':'You make it round the bend on pure confidence. The ice seems almost disappointed.');}});
+   a.push({label:'Walk the bend carefully',note:costNote({t:salted?38:55,w:-1,x:'1 mi'}),fn:()=>{addTime(salted?38:55);chill(1);S.onFoot+=1;if(S.warmth<0.25){freeze(7);return;}arrive(7,salted?'Cal\'s salt crunches underfoot like a cereal nobody wants. You don\'t slip once.':'You go round the bend a step at a time, one hand on the guardrail, like an old man at a dance. It works.');}});
+   if(!salted)a.push({label:'Just walk it',note:costNote({t:38,w:-1,x:"1 mi · it is quite icy"}),fn:()=>{addTime(38);chill(1);S.onFoot+=1;if(Math.random()<.55){addTime(12);chill(1);S.epi.slipped=1;}if(S.warmth<0.25){freeze(7);return;}arrive(7,S.epi.slipped?'You go down on the ice like a dropped tray. It takes a while to get up with dignity, and in the end you get up without it. Nobody saw. That\'s something.':'You make it round the bend on pure confidence. The ice seems almost disappointed.');}});
    if(!S.done.practice&&!S.flags.practiced)a.push({label:'Practice what you\'re going to say',note:'5 min · nobody here but you',fn:()=>{S.done.practice=1;S.flags.practiced=1;addTime(5);stay('You say it out loud to the bend. The first try is terrible. The second is worse. The third comes out plain and true, and you keep that one.');}});
    return {body:`<p>The high bend. Cal reported ice here; somewhere behind you, Engineering is repeating his warning every ten minutes without saying when he made it. ${salted?'Tonight, at least, it\'s been salted.':'You can see it shining.'}</p><p>Above you, close now, the mast\'s red light blinks. The Garnet Crossing school roof is just past the bend.</p>`,actions:a};}},
  school:{listener:true,
@@ -310,7 +310,7 @@ function evRing(k){S.done.ring=1;render({place:'On the road',body:`<p>At the shu
  {label:'Let it ring',note:'It rings for exactly as long as you can hear it.',fn:k}]});}
 function evPorch(k){S.done.porch=1;render({place:'On the road',body:`<p>Every porch on this stretch has its light on. On one of them a woman in a bathrobe is holding a mug and waving it at you like a lantern. "You're the walker!" she calls. "Saw it on the news! Here, here." It's cocoa. It's mostly marshmallows.</p>`,choices:[{label:'Drink it on the step, thank her, go on',note:costNote({t:5,w:1}),fn:()=>{addTime(5);warm(1);S.epi.porch=1;k();}}]});}
 function evWindow(k){S.done.window=1;render({place:'On the road',body:`<p>Through somebody's front window, past a cactus and a bowling trophy, the crawl goes by on a set nobody is watching: <span class="say">TRAVIS (GARNET CROSSING) ... ON FOOT ... HE IS FINE.</span></p><p>You are, in fact, fine. It's strange how much less fine it makes you feel to have it confirmed.</p>`,choices:[{label:'Walk faster',fn:k}]});}
-function evSlip(k){S.done.slip=1;addTime(10);chill(1);render({place:'On the road',body:`<p>Black ice, on a straight stretch, where it has no business being. You go down like a folding chair. It takes ten minutes to find your hat and some of your pride.</p>`,choices:[{label:'Get up',note:'-1 warmth · 10 min',fn:()=>{if(S.warmth<=0){freeze(Math.min(S.wp+1,7));return;}k();}}]});}
+function evSlip(k){S.done.slip=1;addTime(10);chill(1);render({place:'On the road',body:`<p>Black ice, on a straight stretch, where it has no business being. You go down like a folding chair. It takes ten minutes to find your hat and some of your pride.</p>`,choices:[{label:'Get up',note:'-1 warmth · 10 min',fn:()=>{if(S.warmth<0.25){freeze(Math.min(S.wp+1,7));return;}k();}}]});}
 
 /* ---------------- rides ---------------- */
 const RIDES=[
@@ -328,7 +328,7 @@ function waitCar(){
   const cands=RIDES.filter(r=>!S.done['ride_'+r.id]&&r.ok());
   const wt=crawl()?rnd(3,8):rnd(12,35);
   addTime(wt);chill(wt/40);
-  if(S.warmth<=0){freeze(Math.min(S.wp+1,7));return;}
+  if(S.warmth<0.25){freeze(Math.min(S.wp+1,7));return;}
   if(!cands.length||(!crawl()&&Math.random()<.3)){
     addTime(crawl()?0:10);
     stay(pick(['Nobody comes. A fox crosses the road, looks at you the way a landlord looks at a tenant, and goes on.','Nobody comes. A truck\'s headlights swing across the ridge a long way off and go somewhere else entirely.','Nobody comes. You count forty-one stars and lose your place.','Nobody comes. It turns out the Basin at this hour is mostly road.'])+` <span class="note">(${wt+(crawl()?0:10)} minutes, standing in the cold.)</span>`);return;}
@@ -337,7 +337,7 @@ function waitCar(){
 function ride(to,mins,msg){addTime(mins);warm(2);arrive(to,msg);}
 function rideScene(place,body,choices,listener,listenText){
   S.listener=listener;
-  const ch=[...choices];
+  const ch=choices.map(c=>c.sp?{...c,note:speakNote(...c.sp)}:c);
   if(!S.checked)ch.push({label:'Listen for who else can hear',note:'You\'re in the car. Costs nothing but a moment.',fn:()=>{S.checked=true;rideScene(place,`<p class="result">${listenText}</p>`+body,choices,listener,listenText);}});
   render({place,body,choices:ch});
 }
@@ -353,7 +353,7 @@ function rideRudy(){
   rideScene('Rudy\'s hatchback',body,[
    {label:'Take Emil\'s bag',note:'to the grain elevator · you\'re carrying a prescription',fn:()=>{S.items.rx=1;S.epi.rx=1;ride(3,10,'"Good man," says Rudy. "Tell him to take them with food. He won\'t. Tell him anyway."');}},
    {label:'Say you\'d better not; you\'re in a hurry',note:'to the grain elevator',fn:()=>{S.epi.rxNo=1;ride(3,10,'"Fair enough," says Rudy, who has been told no by every kind of person and doesn\'t take it personally. "I\'ll get the crawl to put it up. Somebody\'ll run it to him."');}},
-   {label:'Tell Rudy why you\'re in a hurry',note:speakNote(1),fn:()=>{spoke(1);S.flags.toldRudy=1;rideScene('Rudy\'s hatchback',`<p class="result">Rudy listens the way he drives: carefully, eyes on the road. "Huh," he says at the end. "Yeah. Go tell her." Then: "Still. Emil\'s bag?"</p>`,[
+   {label:'Tell Rudy why you\'re in a hurry',sp:[1],fn:()=>{spoke(1);S.flags.toldRudy=1;rideScene('Rudy\'s hatchback',`<p class="result">Rudy listens the way he drives: carefully, eyes on the road. "Huh," he says at the end. "Yeah. Go tell her." Then: "Still. Emil\'s bag?"</p>`,[
      {label:'Take Emil\'s bag',note:'to the grain elevator',fn:()=>{S.items.rx=1;S.epi.rx=1;ride(3,10,'"Good man. Take them with food, tell him. He won\'t."');}},
      {label:'Pass',note:'to the grain elevator',fn:()=>{S.epi.rxNo=1;ride(3,10,'"Fair enough. I\'ll get it on the crawl."');}}],false,'');}}
   ],false,'Rudy\'s radio is off. "I listen to the engine," he says. "It tells me things." There\'s nothing in here but the two of you and the peppermints.');
@@ -369,13 +369,13 @@ function rideCal(){
   rideScene('Cal\'s salt truck',`<p>The salt truck comes up the road like a slow orange planet. Cal Tolliver waves you up into the cab, which is the warmest room in the Basin and smells of wet wool and diesel. "Going to the high bend," he says. "Hop up."</p><p>"Saw ice on the bend at ten past three. You write that down. They read it on the loop all night and never once say when." He shakes his head. "A warning without a time is just a rumor with good posture."</p>`,[
    {label:'Write the time on your hand; promise to tell Bea',note:'to the high bend · it gets salted',fn:()=>{S.items.calTime=1;S.flags.salted=1;S.epi.cal='took';warm(6);ride(6,18,'Cal drops you at the bend and starts salting it in long, unhurried arcs. "3:10," he calls after you. "Not "earlier." Three. Ten."');}},
    {label:'Ride along and chat',note:'to the high bend · it gets salted',fn:()=>{S.flags.salted=1;S.epi.cal='rode';warm(6);ride(6,18,'You talk about the Broncos, the price of salt and whether the bend is getting worse or Cal is getting older. Both, he decides.');}},
-   {label:'Tell Cal why you\'re going up',note:speakNote(2),fn:()=>{spoke(2);S.flags.salted=1;S.epi.cal='rode';warm(6);ride(6,18,live?'Halfway through, you notice Cal\'s thumb resting on the mic button, where it rests a lot. The county scanner has heard most of it, and Channel 47 keeps a scanner too. "Sorry," says Cal. "Habit."':'Cal hears you out. "You\'re a good kid," he says, though you are twenty-two. "Go on. The bend\'s salted."');}}
+   {label:'Tell Cal why you\'re going up',sp:[2],fn:()=>{spoke(2);S.flags.salted=1;S.epi.cal='rode';warm(6);ride(6,18,live?'Halfway through, you notice Cal\'s thumb resting on the mic button, where it rests a lot. The county scanner has heard most of it, and Channel 47 keeps a scanner too. "Sorry," says Cal. "Habit."':'Cal hears you out. "You\'re a good kid," he says, though you are twenty-two. "Go on. The bend\'s salted."');}}
   ],live,live?'The county radio is on, push-to-talk. It only hears the cab when Cal holds the button down. Cal\'s thumb is on that button a lot. Channel 47 keeps a scanner on the same band.':'The county radio is on, but Cal\'s hands are both on the wheel. For now, the cab is just the cab.');
 }
 function rideDale(){
   rideScene('Dale\'s delivery van',`<p>Dale Burke's delivery van, every shelf full. There's a printer on the passenger seat. "Put that on your lap," Dale says. "It's going back to the co-op. Eventually. Everything does." In the back is a box with HEATHER — BENCH PARTS on it in marker. He's going to the fire station.</p><p>"Ledger thanked the Koskis on air last week for fixing the co-op roof," he says, conversationally. "They never did. Now Ari's up there every Saturday, fixing the roof so it'll be true."</p>`,[
    {label:'Ride all the way up with Dale',note:'straight to the mast · he will want to say hi to Heather',fn:()=>{S.epi.dale='rode';ride(8,25,'Dale stops at two mailboxes, a feed store that isn\'t open and a house where a woman hands him a pie through the window "for later". Then the fire station.');}},
-   {label:'Ride up, and tell Dale why you\'re going',note:speakNote(1,'straight to the mast'),fn:()=>{spoke(1);S.epi.dale='told';S.flags.daleHangs=1;ride(8,25,'Dale is quiet for a whole mile, which is a record. "I\'ll hang back with the parts," he says. "Take as long as you want. I\'ve got pie."');}}
+   {label:'Ride up, and tell Dale why you\'re going',sp:[1,'straight to the mast'],fn:()=>{spoke(1);S.epi.dale='told';S.flags.daleHangs=1;ride(8,25,'Dale is quiet for a whole mile, which is a record. "I\'ll hang back with the parts," he says. "Take as long as you want. I\'ve got pie."');}}
   ],false,'Dale\'s tape deck is playing a mixtape labeled DALE in Dale\'s handwriting. No phone, no scanner, no set. The printer on your lap is not plugged in. You check twice.');
 }
 function rideImani(){
@@ -419,7 +419,8 @@ function ruthClosed(){
 function phone(free){
   const pay=()=>{if(!free)S.quarters--;};
   const ch=[];
-  if(!S.done.devon)ch.push({label:'Call Devon',note:costNote({h:1})+' · every line hums a little',fn:()=>{pay();addHeard(1);addTime(8);S.done.devon=1;render({place:'On the phone with Devon',body:`<p>Devon picks up on the second ring, which means he wasn't asleep, which means he's been thinking about the same tape. "The blank sleeve," he says before you can. "I know. I heard it when we were sorting. I knew both voices in about four seconds."</p><p>A pause. "I'm not going to put down something that isn't true, Travis."</p>`,choices:[
+  if(!S.done.devon&&S.t>S.deadline)ch.push({label:'Call Devon',note:'He\'s already at the library.',fn:()=>{pay();addTime(3);S.done.devon=1;stay('Devon picks up at the library desk. "They asked," he says quietly. "I told them. I\'m sorry, Travis. I\'ve already called Heather."');}});
+  if(!S.done.devon&&S.t<=S.deadline)ch.push({label:'Call Devon',note:costNote({h:1})+' · every line hums a little',fn:()=>{pay();addHeard(1);addTime(8);S.done.devon=1;render({place:'On the phone with Devon',body:`<p>Devon picks up on the second ring, which means he wasn't asleep, which means he's been thinking about the same tape. "The blank sleeve," he says before you can. "I know. I heard it when we were sorting. I knew both voices in about four seconds."</p><p>A pause. "I'm not going to put down something that isn't true, Travis."</p>`,choices:[
      {label:'"I\'m not asking you to. I\'m asking you to be late."',note:costNote({h:1,x:'buys an hour'}),fn:()=>{addHeard(1);S.deadline=480;S.epi.devonLate=1;stay('Long silence. "I\'ve never been late," Devon says. "Not once. Not to anything." Another silence. "Ten o\'clock. I\'ll tell them the bus was slow." There isn\'t a bus. He knows. "Go." <span class="note">(Devon starts at 10:00 now.)</span>');}},
      {label:'"I just wanted you to know I\'m going to tell her."',note:'5 min',fn:()=>{addTime(5);S.epi.devonKnew=1;stay('"Good," says Devon, and you can hear him mean it. "Then I hope you\'re quicker than nine."');}}]});}});
   if(!S.done.mara)ch.push({label:'Call Mara',note:S.t>=120&&S.t<=200?'She\'ll be up for the bakery.':'She opens the bakery at five. Before four she\'ll be asleep.',fn:()=>{pay();addHeard(1);addTime(5);S.done.mara=1;
