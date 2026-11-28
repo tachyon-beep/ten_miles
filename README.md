@@ -1,6 +1,6 @@
 # Ten Miles Up
 
-A grim, epic trail expedition across the 10.2 miles from the Kwik Stop in Bellweather to the abandoned Channel 47 transmitter on the ridge. Mara keeps getting calls from a station that went off the air in 2001. Nobody has a car. Nobody has a cell phone. Morale is low.
+A grim, epic trail expedition across the 10.2 miles from the Kwik Stop in Bellweather to the Channel 47 studio, up the old service trail past the last houses. Channel 47 has been dark since 1997, and Mara keeps getting calls from it anyway. Nobody has a car. The cell phones get no signal. Morale is low.
 
 It's a throwaway browser game: one self-contained HTML file with no build step.
 
