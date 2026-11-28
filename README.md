@@ -11,6 +11,6 @@ Open `index.html` in a browser. Use the number keys or click the buttons.
 ## Licence
 
 - **Code** (part of the Machine Learning - Game Reference Library; the HTML structure, CSS and JavaScript game logic): MIT. See [LICENSE](LICENSE).
-- **Setting and text** (Bellweather Basin, its towns and characters, Channel 47, and the game's prose): this is the setting of *The One Who Stayed*, released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit **The One Who Stayed**, part of the **Machine Learning - Game Reference Library**, and link to the [original source](https://github.com/tachyon-beep/ml_card_game). See [LICENSING.md](LICENSING.md).
+- **Setting and text** (Bellweather Basin, its towns and characters, Channel 47, and the game's prose): this is *The One Who Stayed*, one of the settings in the Machine Learning - Game Reference Library, released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the **Machine Learning - Game Reference Library** (*The One Who Stayed* setting) and link to the [original source](https://github.com/tachyon-beep/ml_card_game). See [LICENSING.md](LICENSING.md).
 
 The fonts (VT323, IBM Plex Mono) are loaded from Google Fonts and keep their own licences.
