@@ -8,6 +8,10 @@ It's a throwaway browser game: one self-contained HTML file with no build step.
 
 Open `index.html` in a browser. Use the number keys or click the buttons.
 
+## Alternate implementation: Who Else Can Hear
+
+[`who-else-can-hear/`](who-else-can-hear/) is a second, independently built take on the same concept, a journey to the tower. Travis walks ten miles up the upper road at night to the relay mast, to tell Heather something himself before the station's Archive files it. It's quieter and more uncanny than Ten Miles Up. Open `who-else-can-hear/index.html` to play.
+
 ## Licence
 
 - **Code** (part of the Machine Learning - Game Reference Library; the HTML structure, CSS and JavaScript game logic): MIT. See [LICENSE](LICENSE).
