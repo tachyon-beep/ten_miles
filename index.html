@@ -354,7 +354,7 @@ const EV = [
   {e:0,f:()=>{const p=anyone(); pat(-3); spend(5); return p+"'s shoe comes untied. Everyone waits. "+morale();}},
   {e:0,f:()=>"A cow watches you pass. It does not blink. Nobody is sure what it wants."},
   {e:0,f:()=>{S.cash+=1; return anyone()+" finds a dollar in the ditch. Cash +$1. The mood is briefly electric.";}},
-  {e:0,c:()=>S.snacks>=3,f:()=>{S.snacks-=3; pat(-4); return anyone()+" sits on the cooler wrong. 3 snacks are now crumbs. There is a moment of silence.";}},
+  {e:0,c:()=>S.snacks>=3&&!!S.bought.cooler,f:()=>{S.snacks-=3; pat(-4); return anyone()+" sits on the cooler wrong. 3 snacks are now crumbs. There is a moment of silence.";}},
   {e:0,c:()=>S.party.length>1,f:()=>{const p=pick(others()); pat(-4); return p+" needs a bathroom. The nearest one is back at the Kwik Stop. "+p+" uses the cornfield. Nobody speaks of it again.";}},
   {e:0,c:()=>S.party.length>1,f:()=>{const p=pick(others()); spend(10); return p+" tells a story about their cousin's truck. It lasts 0.3 miles and has no ending.";}},
   {e:0,f:()=>{spend(20); pat(-5); return "A pickup honks and does not stop. The group spends 20 minutes discussing what it meant.";}},
@@ -362,7 +362,7 @@ const EV = [
   {e:0,once:true,c:()=>S.mile>TURNOFF,f:()=>"The upper road dips across a dry gully. Someone says it's like the Grand Canyon. It is four feet deep."},
   {e:0,f:()=>{const p=anyone(); pat(-2); return "A pivot sprinkler gets "+p+". They will be damp for the rest of the expedition.";}},
   {e:0,f:()=>{const p=anyone(); if(S.socks>0){S.socks--; pat(6); return p+" develops a blister. Spare socks are deployed. Morale is restored to low.";} pat(-8); return p+" develops a blister. There are no spare socks. This is how it starts.";}},
-  {e:0,c:()=>S.camera,f:()=>{S.photos++; return anyone()+" takes a photo with the disposable camera. It is of a fence. Photos taken: "+S.photos+".";}},
+  {e:0,c:()=>S.camera&&S.photos<27,f:()=>{S.photos++; return anyone()+" takes a photo with the disposable camera. It is of a fence. Photos taken: "+S.photos+".";}},
   {e:0,f:()=>{pat(-1); return "Wind.";}},
   {e:0,c:()=>S.mile<1,f:()=>{pat(-3); return anyone()+" wonders aloud if the Kwik Stop is still open. It is. You can still see it.";}},
   {e:0,c:()=>clockMin()>=19*60+20,once:true,f:()=>"The sun goes down behind the elevator. Somebody says \"well.\" Nobody follows up."},
@@ -489,9 +489,9 @@ function act(a){
     return render();
   }
   else if(a==="thumb"){ thumb(false); }
-  else if(a==="wait"){ S.waits++; say(pick(["You sit on the cooler by the side of the road and wait it out. If anybody's been told you're out here, they'll come by.","You wait it out. Mara sits on the cooler. Everyone else sits on the ground, near the cooler, for morale."])); spend(RI(5,10)); thumb(true); maybeEvent(.2); }
+  else if(a==="wait"){ S.waits++; say(S.bought.cooler?pick(["You sit on the cooler by the side of the road and wait it out. If anybody's been told you're out here, they'll come by.","You wait it out. Mara sits on the cooler. Everyone else sits on the ground, near the cooler, for morale."]):pick(["You sit in the ditch by the side of the road and wait it out. If anybody's been told you're out here, they'll come by.","You wait it out. Nobody bought the cooler, so nobody has anywhere to sit. You stand, with dignity."])); spend(RI(5,10)); thumb(true); if(!S.ceremony) maybeEvent(.2); }
   else if(a==="eat"){
-    if(S.snacks<=0){ say("You open the cooler. It is just the cooler."); pat(-4); }
+    if(S.snacks<=0){ say(S.bought.cooler?"You open the cooler. It is just the cooler.":"You check your pockets for snacks. There are no snacks. There was never a cooler."); pat(-4); }
     else { const n=Math.min(S.snacks,S.party.length), full=hungry(); S.snacks-=n; S.eaten+=n; S.lastAte=S.t; spend(10);
       if(!full){ pat(2); say("You eat "+n+" more snacks. Nobody was hungry. It was something to do with your hands. "+morale()); }
       else { pat(5+Math.round(12*n/S.party.length));
@@ -808,7 +808,7 @@ function render(){
         btn("2","Walk"+hint("about "+(.53*wd).toFixed(1)+" mi, 20 min"+(S.mile>=6.7&&!S.mittens?". Cold":"")),"walk")+
         btn("3","Wait it out"+hint("35 min sitting. "+oddsWord(wO)+", and only people 47 called"),"wait")+
         btn("4",(ph?"Use the payphone":"Payphone")+hint(ph?S.minutes+" card min, "+S.missed+" missed calls":"none here"),"phone",!ph)+
-        btn("5","Eat ("+S.snacks+")"+hint(S.snacks<=0?"it's just the cooler":hungry()?"morale, 10 min":"nobody's hungry yet"),"eat")+
+        btn("5","Eat ("+S.snacks+")"+hint(S.snacks<=0?(S.bought.cooler?"it's just the cooler":"no snacks"):hungry()?"morale, 10 min":"nobody's hungry yet"),"eat")+
         btn("6","Rest"+hint(pr?"+morale, 30 min. "+pr.a+" and "+pr.b+" might finally talk":"+morale, 30 min. Nobody leaves while lying down"),"rest")+
         btn("7","Argue about the route"+hint(alone()?"nobody to argue with":oddsWord(argueOdds())+" on a shortcut"+(S.atlas?" (atlas)":has("Nadia")?" (placemat)":"")),"argue",alone())+
         btn("8","Push on to "+esc(nextL().short.toLowerCase())+hint("walk until something happens"),"push")+
