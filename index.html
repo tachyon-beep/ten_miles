@@ -4,13 +4,13 @@
   Parents: setting = Bellweather Basin setting bible (tows-rc2 split, 28 Nov 2026);
   engine = none (bespoke trail mechanics in this file).
   Precedence: John's calls, then the bible, then the Lore Guide.
-  Slice used: Bellweather (the laundromat that was the town studio, the fire door by the dryers,
+  Slice used: Bellweather (the laundromat at the old cable counter, the fire door by the dryers,
   the set that greets regulars); the main building below the low dam (lights on, the reunion's
   chairs, sends the picture up to the mast to be relayed); the upper road, which freezes while
   the valley is clear; Garnet Crossing's fire station and the relay mast above it (highest point,
   only reliable mobile reception); the six friends and their canon jobs; Dale, Cal, Bea; the
   TV-shop woman and other community agents; the Call-In Line's hold music; Booking's listings and
-  the Floor Manager; closure 1997; 12:01 AM sign-on; the "We saved your seat. Bring the others."
+  the Floor Manager; closure in 1997; midnight return and 12:01 call; the "We saved your seat. Bring the others."
   card; the novelty stage only ("That's all right. The seat is still there."). No off switch:
   the mast's breaker stops nothing.
   Gap-fills (proposals, not canon): the main building is 1.4 miles out and the mast 10.2 miles
@@ -92,7 +92,7 @@ body::after{
   text-shadow:2px 0 rgba(255,0,80,.35),-2px 0 rgba(0,200,255,.35);
 }
 .osd .rec{color:var(--warn)}
-.osd button{font:inherit;font-size:18px;background:none;border:1px solid var(--line);color:var(--dim);padding:0 8px;cursor:pointer}
+.osd button{font:inherit;font-size:18px;background:none;border:1px solid var(--line);color:var(--dim);padding:4px 10px;min-height:36px;cursor:pointer}
 h1,h2,.big{font-family:"VT323",monospace;font-weight:normal;letter-spacing:.05em;
   text-shadow:2px 0 rgba(255,0,80,.35),-2px 0 rgba(0,200,255,.35)}
 h1{font-size:52px;line-height:1;margin:18px 0 6px;color:var(--accent)}
@@ -146,6 +146,9 @@ h2{font-size:32px;line-height:1.05;margin:4px 0 10px;color:var(--accent)}
 .seedrow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:10px}
 .seedrow input{font:inherit;width:11ch;min-height:48px;padding:0 8px;background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
 .seedrow .btn{flex:1 1 180px}
+#seederr{margin:4px 0;color:var(--warn)}
+#seederr:empty{display:none}
+.party button:disabled{cursor:default;color:var(--btn-ink)}
 .summary dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
 .summary dt{color:var(--dim)}
 .summary dd{margin:0;overflow-wrap:anywhere}
@@ -172,7 +175,7 @@ textarea.rec{width:100%;min-height:200px;font:inherit;font-size:12px;background:
   .story{font-size:15px}
   .summary dl{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6px 10px}
 }
-@media (prefers-reduced-motion:reduce){.blink{animation:none}}
+@media (prefers-reduced-motion:reduce){.blink,.ping{animation:none}}
 </style>
 </head>
 <body>
@@ -190,12 +193,12 @@ textarea.rec{width:100%;min-height:200px;font:inherit;font-size:12px;background:
 "use strict";
 // ---------- data ----------
 const ROSTER = [
-  {n:"Mara", d:"Opens the bakery at five. Said no to the reunion. Going to say it in person.", p:"Has the old number. Not optional."},
+  {n:"Mara", d:"Opens the little bakery beside the diner at five. Said no to the reunion. Going to say it in person.", p:"Has the old number. Not optional."},
   {n:"Heather", d:"Runs a repair bench. Has her mom's number memorized. Dangerous.", p:"Payphone calls cost a minute less. She knows where to hit it."},
   {n:"Travis", d:"School custodian. Lives up in Garnet Crossing. Has never once walked it.", p:"Better ride odds past the fork. People up there know him from the school."},
   {n:"Nadia", d:"Night shifts at the nursing home. Owns the only map: a diner placemat.", p:"Better shortcut odds. The placemat is surprisingly current."},
   {n:"Devon", d:"County records clerk. Will want this written down accurately.", p:"Shows the exact odds on everything. He's keeping the record."},
-  {n:"Sam", d:"Runs a church kitchen. Good in a crisis. Easily distracted by dogs.", p:"Keeps people out of the chairs at the main building."}
+  {n:"Sam", d:"Runs a church kitchen. Good in a crisis. Easily distracted by dogs.", p:"Helps people keep their feet at the main building. The chairs are very good."}
 ];
 // the weather loop on 47 sets the day; the day number seeds the whole run
 const DAYS = [
@@ -210,24 +213,26 @@ const PAIRS = [
   {a:"Nadia", b:"Heather", t:"Heather asks Nadia if she'll walk with her a while. Nadia says once through. Then she keeps walking with her anyway, and they talk about the years Heather was away. Neither of them is going anywhere for a bit."},
   {a:"Travis", b:"Heather", t:"Travis starts to tell Heather something about a tape. He checks who else can hear first. Everybody can. \"Tell me at the top,\" Heather says. He says okay, and looks like he means it."},
   {a:"Sam", b:"Travis", t:"Travis is halfway through a story about the school PA when somebody starts to change the subject. \"Hang on,\" Sam says. \"He's still got something to say.\" Travis finishes it. It isn't a great story. Everyone listens to all of it."},
+  {a:"Sam", b:"Nadia", t:"Nadia unwraps two pieces of Sam's pie. She has a phone message in her apron pocket: 47 wants the oven time for Friday's supper notice. Last time Nadia rang in Sam's name because they'd signed the recipe in the church booklet. This time she hands Sam the message and takes the smaller piece."},
   {a:"Devon", b:"Mara", t:"Devon reads the expedition record back so far. When he gets to the part about the card, Mara asks him to leave it right there. He closes the notebook. They walk on side by side for a while."}
 ];
+const FROST = 6.7;
 const LANDMARKS = [
   {m:0, name:"THE LAUNDROMAT", phone:true, short:"LAUNDROMAT", line:"The old cable counter is a laundromat now. On the fire door by the dryers, a silver strip of old paint marks where the town studio used to be. Nobody here has a key. The set over the dryers says \"Morning, Mara.\" A woman folding sheets says morning back."},
-  {m:0.3, name:"THE CATTLE GUARD", short:"CATTLE GUARD", line:"Past the last houses. It rattles underfoot like a warning. Several of you look back at town. You can still see your houses."},
+  {m:0.3, name:"THE CATTLE GUARD", short:"CATTLE GUARD", line:"Past the last houses. It rattles underfoot like a warning. From here Mara can still see her kitchen window."},
   {m:0.8, name:"THE SECOND MAILBOX", short:"MAILBOX", line:"Nobody remembers passing the first mailbox."},
   {m:1.4, name:"THE MAIN BUILDING", stop:true, short:"MAIN BLDG", line:""},
   {m:2.2, name:"THE GRAIN ELEVATOR", phone:true, short:"ELEVATOR", line:"The tallest thing in Bellweather. It is not tall enough. There is a payphone on the scale house."},
   {m:3.0, name:"THE BURNED-OUT DRIVE-IN SIGN", short:"DRIVE-IN", line:"NOW SHOWING: _ _ _ . It has said this since 1996."},
   {m:3.9, name:"THE FORK", phone:true, short:"FORK", line:"The valley road wanders off toward Alder Landing. The upper road goes up. A sign says GARNET CROSSING 6. Somebody has scratched ISH after the 6."},
-  {m:5.1, name:"THE LOOKOUT", short:"LOOKOUT", line:"A gravel pull-off with a view back down the valley. Bellweather is a handful of roofs. Out past the last houses, below the dam, every window of the main building is lit. Nobody in town has ever asked who pays the power bill."},
-  {m:6.7, name:"THE FROST LINE", phone:true, short:"FROST LINE", line:"Between one fence post and the next, the road turns white. Down in the valley it's a mild day. The upper road freezes while the valley is clear. It always has. There is a payphone by the salt pile. There is no reason for this."},
+  {m:5.1, name:"THE LOOKOUT", short:"LOOKOUT", line:"A gravel pull-off with a view back down the valley. Bellweather is a handful of roofs. Every window below the dam is lit. When the new owners told people to use a rooftop antenna, Mara's mom brought the kitchen portable up here. The regional news came in beautifully. She watched the weather, put the set back in the car and took it home to the snow."},
+  {m:FROST, name:"THE FROST LINE", phone:true, short:"FROST LINE", line:"Between one fence post and the next, the road turns white. Down in the valley it's a mild day. The upper road freezes while the valley is clear. It always has. There is a payphone by the salt pile. There is no reason for this."},
   {m:8.4, name:"THE HIGH BEND", short:"HIGH BEND", line:"The road hairpins round the high bend. Above you, close now, the red light on the relay mast is blinking. Everything the valley hears from outside comes through up there."},
   {m:10.2, name:"THE RELAY MAST", short:"MAST", line:""}
 ];
 const TURNOFF = 3.9, TOWER = 10.2, DAM = 1.4;
 const START_CLOCK = 11*60+47;           // 11:47 AM
-const DEADLINE = 24*60 + 1 - START_CLOCK; // 12:01 AM sign-on, minutes from start
+const DEADLINE = 24*60 + 1 - START_CLOCK; // 12:01 AM reunion, minutes from start
 const LEAVES = {
   Travis:["Travis has stayed to help with the harvest.","A combine pulls up alongside. Travis gets in without a word. He has stayed to help with the harvest."],
   Heather:["Heather's mom came and got her.","A Buick pulls over. It's Heather's mom. Nobody called her. Heather's mom came and got her."],
@@ -254,7 +259,7 @@ function fresh(){
     patience:100, t:0, mile:0, traveled:0, reached:0, missed:3, missedTotal:3, eaten:0, minUsed:0, rides:0,
     lastAte:0, lost:[], log:[], bonusEerie:0, story:[], ceremony:null, sub:null, ending:null,
     seen:{}, wrongWay:0, longestWait:0, dam:false, seated:null, tip:false, byPhone:null, evc:null, waits:0, argued:0, pushes:0,
-    seed:0, day:DAYS[0], pend:[], steady:[], talked:{}, promise:false, mittens:false, bn:null, booked:0, damHow:null, showRec:false};
+    seed:0, day:DAYS[0], pend:[], steady:[], talked:{}, promise:false, pieCredit:null, mittens:false, bn:null, booked:0, damHow:null, showRec:false};
 }
 // seeded so a day number plays the same road for everyone who makes the same calls
 let rs=1;
@@ -267,7 +272,10 @@ const R = (a,b)=>a+rnd()*(b-a);
 const RI = (a,b)=>Math.floor(R(a,b+1));
 const pick = a=>a[Math.floor(rnd()*a.length)];
 const r1 = x=>Math.round(x*10)/10;
-const HIS = {Heather:"her",Nadia:"her",Mara:"her",Travis:"his",Devon:"his",Sam:"his"};
+const SHE = {possessive:"her", object:"her", looks:"she looks"};
+const HE = {possessive:"his", object:"him", looks:"he looks"};
+const THEY = {possessive:"their", object:"them", looks:"they look"};
+const pronouns = {Mara:SHE, Heather:SHE, Nadia:SHE, Travis:HE, Devon:HE, Sam:THEY};
 const others = ()=>S.party.filter(p=>p!=="Mara");
 const anyone = ()=>pick(S.party);
 const alone = ()=>S.party.length===1;
@@ -293,7 +301,7 @@ function flush(){ const q=S.pend; S.pend=[]; q.forEach(([t,st])=>{ if(st) S.stor
 function say(txt){ S.story.push(txt); logLine(txt); flush(); }
 function pat(d){ if(alone()) return; S.patience=Math.max(0,Math.min(100,S.patience+d)); }
 function ring(n){ S.missed+=n; S.missedTotal+=n; }
-function spend(min){ S.t+=min; }
+function spend(min){ S.t=Math.min(DEADLINE,S.t+min); }
 
 // ---------- movement ----------
 function nextL(){ return LANDMARKS[Math.min(S.reached+1,LANDMARKS.length-1)]; }
@@ -301,7 +309,7 @@ function walkTo(d){ // clamps at next landmark
   const n=nextL(); let tgt=r1(S.mile+d); let hit=false;
   if(tgt>=n.m-0.0001){ tgt=n.m; hit=true; }
   S.traveled+=Math.abs(tgt-S.mile); S.mile=tgt;
-  if(hit){ S.reached=LANDMARKS.indexOf(n); arrive(n); }
+  if(hit){ S.reached=LANDMARKS.indexOf(n); arrive(n); if(n.m===FROST) crossFrostLine(); }
   return hit;
 }
 // a landmark with ceremony; the camera makes it count
@@ -310,9 +318,14 @@ function arrive(L){
   note("Reached "+L.name+" ("+fmtMi(L.m)+").");
   if(S.camera && S.photos<27 && !L.stop && L.m<TOWER){ S.photos++; pat(4);
     S.photo="Somebody takes a photo of "+L.name.toLowerCase()+" for the record. Photo "+S.photos+" of 27. Morale is slightly documented."; }
-  if(L.m===6.7){ // the frost line: the cold starts here, and the spare socks have a second job
-    if(S.socks>0){ S.socks--; S.mittens=true; pat(5); S.photo=(S.photo?S.photo+" ":"")+"Somebody puts a pair of the spare tube socks on their hands. They are mittens now. The cold past the frost line will take less out of you."; }
-    else S.photo=(S.photo?S.photo+" ":"")+"Everyone puts their hands in their armpits. Past here the cold takes a little out of you every leg. Spare socks would have made decent mittens. Nobody says so."; }
+}
+function crossFrostLine(){
+  if(S.socks){
+    S.socks--; S.mittens=true; pat(5);
+    note("The road turns white. "+(alone()?"Mara pulls":"Somebody pulls")+" a pair of spare tube socks over cold fingers. They're mittens now.",true);
+  } else {
+    note("The road turns white. "+(alone()?"Mara tucks her hands under her arms.":"Everybody tucks their hands under their arms.")+" Spare socks would have made decent mittens.",true);
+  }
 }
 function rideTo(d){ // can pass landmarks, ceremony for last reached
   let tgt=Math.min(TOWER, r1(S.mile+d)); const passed=[];
@@ -320,9 +333,10 @@ function rideTo(d){ // can pass landmarks, ceremony for last reached
   for(let i=S.reached+1;i<LANDMARKS.length;i++){ if(LANDMARKS[i].m<=tgt+0.0001){ passed.push(LANDMARKS[i]); S.reached=i; } }
   S.traveled+=Math.abs(tgt-S.mile); S.mile=tgt;
   if(passed.length){
-    const last=passed[passed.length-1]; S.mile=last.m===tgt?tgt:S.mile;
+    const last=passed[passed.length-1];
     if(passed.length>1) note("You pass "+passed.slice(0,-1).map(p=>p.name).join(", ")+" without ceremony. Someone salutes from the window.",true);
     if(Math.abs(last.m-tgt)<0.001) arrive(last); else note("You passed "+last.name+". It counts. Mostly.",true);
+    if(passed.some(landmark=>landmark.m===FROST)) crossFrostLine();
   }
 }
 function back(d){ const tgt=Math.max(LANDMARKS[0].m, r1(S.mile-d)); S.traveled+=S.mile-tgt; S.mile=tgt; }
@@ -357,7 +371,7 @@ const EV = [
   {e:0,c:()=>S.snacks>=3&&!!S.bought.cooler,f:()=>{S.snacks-=3; pat(-4); return anyone()+" sits on the cooler wrong. 3 snacks are now crumbs. There is a moment of silence.";}},
   {e:0,c:()=>S.party.length>1,f:()=>{const p=pick(others()); pat(-4); return p+" needs a bathroom. The nearest one is back at the Kwik Stop. "+p+" uses the cornfield. Nobody speaks of it again.";}},
   {e:0,c:()=>S.party.length>1,f:()=>{const p=pick(others()); spend(10); return p+" tells a story about their cousin's truck. It lasts 0.3 miles and has no ending.";}},
-  {e:0,f:()=>{spend(20); pat(-5); return "A pickup honks and does not stop. The group spends 20 minutes discussing what it meant.";}},
+  {e:0,f:()=>{spend(20); pat(-5); return "A pickup honks and does not stop. "+(alone()?"Mara spends 20 minutes devising a reply. The pickup is long gone.":"The group spends 20 minutes discussing what it meant.");}},
   {e:0,c:()=>S.sign,f:()=>{pat(-2); return "Your cardboard sign blows into the ditch. It is retrieved. It now says GAR? Two cars slow down to see if you're Gar.";}},
   {e:0,once:true,c:()=>S.mile>TURNOFF,f:()=>"The upper road dips across a dry gully. Someone says it's like the Grand Canyon. It is four feet deep."},
   {e:0,f:()=>{const p=anyone(); pat(-2); return "A pivot sprinkler gets "+p+". They will be damp for the rest of the expedition.";}},
@@ -382,10 +396,10 @@ const EV = [
   {e:2,c:()=>S.party.length>1,f:()=>{const p=pick(others()); return p+"'s watch says 12:01. Mara's says something else. Nobody checks a third watch.";}},
   {e:2,once:true,f:()=>{pat(-3); return "There's a styrofoam cup of coffee on a fence post. It is still warm. Nobody drinks it."+(S.party.includes("Travis")?" Travis considers it.":" Travis would have.");}},
   {e:2,f:()=>"Headlights come up the road behind you. They never arrive."},
-  {e:2,c:()=>S.mile>TURNOFF,f:()=>"Somebody looks back. Down below the dam, the main building's windows are all still lit. Somebody else says not to look back. Everyone looks back."},
+  {e:2,c:()=>S.mile>TURNOFF,f:()=>"Down below the dam, the main building's windows are all still lit. "+(alone()?"Mara looks back twice.":"Somebody says not to look back. Everyone looks back.")},
   {e:3,f:()=>"The red light on the mast blinks up ahead. It doesn't get any closer. It blinks anyway, in time with something."},
   {e:3,once:true,f:()=>"From a porch TV somewhere up the road, a voice says, very clearly, \"Back after this.\" There's nobody on the porch. The chair is still rocking a little, the way chairs do."},
-  {e:3,once:true,c:()=>S.mile>=6.7,f:()=>{pat(-3); return "A car is idling on the shoulder with the dome light on. There's a little battery TV on the passenger seat, on 47, and Ruth Lindqvist's recorded voice is reading road closures: the upper road is closed tonight. You are standing on it. It is frosty and completely fine. The driver thanks the TV and turns around.";}},
+  {e:3,once:true,c:()=>S.mile>=FROST,f:()=>{pat(-3); return "A car is idling on the shoulder with the dome light on. There's a little battery TV on the passenger seat, on 47, and Ruth Lindqvist's recorded voice is reading road closures: the upper road is closed tonight. You are standing on it. It is frosty and completely fine. The driver thanks the TV and turns around.";}},
   {e:0,c:()=>isDay("supper")&&onRoad(),f:()=>"Another car passes with a casserole dish belted into the passenger seat. First Lutheran's supper. Nobody has room. Everybody waves, sorry."},
   {e:0,once:true,c:()=>isDay("harvest")&&onRoad(),f:()=>{spend(10); return "A combine comes down the county road taking up all of it. Everyone stands in the ditch. The driver lifts one finger off the wheel. It takes ten minutes to go by.";}},
   {e:0,c:()=>isDay("wind"),f:()=>{pat(-2); return "The wind takes "+anyone()+"'s cap and puts it in the Hendersons' field. Nobody goes after it. Somebody will mail it back, probably.";}},
@@ -412,9 +426,9 @@ const DRIVERS = [
   {id:"tvshop", e:1, w:2, called:3, f:()=>{const st=S.mile<DAM; rideTo(R(1.8,2.6)); spend(10); S.rides++; S.bonusEerie=Math.min(S.bonusEerie+1,1); return "The woman from the TV shop pulls over before anyone raises a thumb. \""+(st?"Studio?":"The mast?")+"\" she says. It isn't really a question. Somebody from 47 called the shop and said you might need a lift. She didn't ask who. When she lets you out she says, \"We still watch 47. We never stopped.\"";}},
   {id:"bus", e:1, called:2, f:()=>{const n=nextL(); rideTo(n.m-S.mile); spend(15); S.rides++; const late=clockMin()>=19*60; return "A yellow school bus stops. "+(late?"It's the late bus. The late bus was cut years ago.":"It's the Saturday bus. The Saturday bus was cut years ago.")+" The driver says somebody from 47 called the depot about some riders out this way. She lets you off at "+n.name+" exactly and doesn't ask who was on the phone.";}},
   {id:"wendell", f:()=>{rideTo(R(.3,.5)); spend(45); S.rides++; pat(-4); return "Wendell only drives in reverse. He has a system. It takes 45 minutes to go less than half a mile. \"Forward is for people with somewhere to be,\" he says.";}},
-  {id:"morrow", road:true, f:()=>{ if(S.atlas){ spend(5); return "A couple in a Ford Taurus say they're going right up to Garnet Crossing. Somebody checks the 1994 atlas. They are going to Morrow Flat. You thank them and let them go. It is the best five dollars anyone has spent."; } const tm=RI(100,140); spend(tm); S.traveled+=60; S.wrongWay++; S.rides+=2; pat(-15); let s="A couple in a Ford Taurus say they're going right up to Garnet Crossing. They are going to Morrow Flat. You are 30 miles the wrong way before anyone checks the map."+(S.party.includes("Sam")?" Sam points out his church kitchen as you pass. He does not get out. This is loyalty.":"")+" A man headed back to Garnet Crossing drops you off at the exact spot you started. Distance traveled: 60 miles. Net progress: 0.0 miles."; if(S.cash>=6){S.cash-=6; s+=" You did buy a Morrow Flat T-shirt. -$6.";} return s;}},
+  {id:"morrow", road:true, f:()=>{ if(S.atlas){ spend(5); return "A couple in a Ford Taurus say they're going right up to Garnet Crossing. Somebody checks the 1994 atlas. They are going to Morrow Flat. You thank them and let them go. It is the best five dollars anyone has spent."; } const tm=RI(100,140); spend(tm); S.traveled+=60; S.wrongWay++; S.rides+=2; pat(-15); let s="A couple in a Ford Taurus say they're going right up to Garnet Crossing. They are going to Morrow Flat. You are 30 miles the wrong way before anyone checks the map."+(S.party.includes("Sam")?" Sam points out their church kitchen as you pass. They do not get out. This is loyalty.":"")+" A man headed back to Garnet Crossing drops you off at the exact spot you started. Distance traveled: 60 miles. Net progress: 0.0 miles."; if(S.cash>=6){S.cash-=6; s+=" You did buy a Morrow Flat T-shirt. -$6.";} return s;}},
   {id:"semi", road:true, f:()=>{rideTo(.1); spend(4); S.rides++; return "A semi bound for Garnet Crossing stops, takes you 0.1 miles, and turns onto Route 9. The driver apologizes. Everyone thanks him. It was nice of him.";}},
-  {id:"atv", road:true, c:()=>others().length>0, f:()=>{const p=pick(others()); lose(p, "A kid on an ATV offers a ride to one person. "+p+" gets on. They are not seen again today. (They're fine. They're at the Dairy Barn.)"); spend(5); return "The rest of you watch the ATV go.";}},
+  {id:"atv", road:true, c:()=>others().length>0, f:()=>{const p=pick(others()); lose(p, "A kid on an ATV offers a ride to one person. "+p+" gets on. They are not seen again today. (They're fine. They're at the Dairy Barn.)"); spend(5); return alone()?"Mara watches the ATV go.":"The rest of you watch the ATV go.";}},
   {id:"county", road:true, c:()=>S.party.includes("Devon"), f:()=>{lose("Devon","A county pickup stops. It's Devon's supervisor from the records office. There's been some refiling. Devon has the key."); return "The pickup does not have room for anyone else. It has room for everyone else.";}},
   {id:"deputy", road:true, f:()=>{pat(-6); spend(10); return "Deputy Harlan pulls over. He doesn't give rides, but he does give advice: \"Don't.\" He drives off toward Bellweather.";}},
   {id:"tractor", w:2, ws:"harvest", c:()=>S.mile>=TURNOFF&&S.mile<8.4, f:()=>{rideTo(R(.6,1)); spend(20); S.rides++; return "An old man on a tractor lets you ride on the hitch. You go 4 miles an hour. It is the fastest you have gone in hours. He has a little battery TV zip-tied to the fender, tuned to 47. Color bars the whole way. He watches it instead of the road.";}},
@@ -439,11 +453,13 @@ function oddsWord(p){ return (p>=.75?"good odds":p>=.55?"fair odds":p>=.4?"a coi
 function thumb(waitOnly){
   const lvl=eerie();
   const wait = waitOnly ? RI(25,45) : RI(8,36);
-  spend(wait); S.longestWait=Math.max(S.longestWait,wait);
+  const waited=Math.min(wait,DEADLINE-S.t);
+  spend(waited); S.longestWait=Math.max(S.longestWait,waited);
+  if(S.t>=DEADLINE) return;
   const chance=rideOdds(waitOnly); S.tip=false; const booked=S.booked>0; if(booked) S.booked--;
   if(rnd()>chance){
     pat(-Math.round(wait/(waitOnly?6:3.5)));
-    if(wait>=40) say("Nobody stops. "+wait+" minutes pass. A grasshopper lands on the "+(S.sign?"sign":"cooler")+". This is the dark night of the soul. "+morale());
+    if(wait>=40) say("Nobody stops. "+wait+" minutes pass. A grasshopper lands on the "+(S.sign?"sign":S.bought.cooler?"cooler":"toe of Mara's shoe")+". This is the dark night of the soul. "+morale());
     else say("Nobody stops. "+wait+" minutes pass. Somebody says \"one more car.\" There are no more cars. "+morale());
     return;
   }
@@ -460,13 +476,13 @@ function thumb(waitOnly){
 function walkDist(){ const n=S.party.length; let k = n>=5?.9 : n>=3?1 : n===1?1.12:1.06; if(!onRoad()) k*=isDay("ice")?.84:.93; if(isDay("wind")) k*=.9; if(S.patience<35&&!alone()) k*=.8; return k; }
 function doWalk(quiet){
   const d=Math.max(.1,R(.4,.66)*walkDist());
-  const before=S.mile, tm=RI(15,26); spend(tm); pat(-RI(2,5)-(S.mile>=6.7&&!S.mittens?3:0));
+  const before=S.mile, tm=RI(15,26); spend(tm); pat(-RI(2,5)-(S.mile>=FROST&&!S.mittens?3:0));
   walkTo(d);
   const moved=r1(S.mile-before);
-  if(!quiet) say(pick(["You walk "+moved.toFixed(1)+" miles. It takes "+tm+" minutes. Someone asks if you're close.",
+  if(!quiet) say(pick(["You walk "+moved.toFixed(1)+" miles. It takes "+tm+" minutes. "+(alone()?"Mara checks the mile marker. It is unhelpfully precise.":"Someone asks if you're close."),
       "The expedition advances "+moved.toFixed(1)+" miles in "+tm+" minutes. Nobody had ever walked this far on purpose.",
       "You cover "+moved.toFixed(1)+" miles. "+(S.dam?"The red light on the mast does not appear to get any closer.":"The main building does not appear to get any closer."),
-      "You walk "+moved.toFixed(1)+" miles in single file, for no reason. It takes "+tm+" minutes."]));
+      "You walk "+moved.toFixed(1)+" miles "+(alone()?"along the painted line":"in single file, for no reason")+". It takes "+tm+" minutes."]));
   return {moved, tm};
 }
 function argueOdds(){ return Math.min(.8, .3 + (S.atlas?.3:0) + (has("Nadia")?.15:0)); }
@@ -489,17 +505,37 @@ function act(a){
     return render();
   }
   else if(a==="thumb"){ thumb(false); }
-  else if(a==="wait"){ S.waits++; say(S.bought.cooler?pick(["You sit on the cooler by the side of the road and wait it out. If anybody's been told you're out here, they'll come by.","You wait it out. Mara sits on the cooler. Everyone else sits on the ground, near the cooler, for morale."]):pick(["You sit in the ditch by the side of the road and wait it out. If anybody's been told you're out here, they'll come by.","You wait it out. Nobody bought the cooler, so nobody has anywhere to sit. You stand, with dignity."])); spend(RI(5,10)); thumb(true); if(!S.ceremony) maybeEvent(.2); }
+  else if(a==="wait"){ S.waits++; say(S.bought.cooler?pick(["You sit on the cooler by the side of the road and wait it out. If anybody's been told you're out here, they'll come by.","You wait it out. Mara sits on the cooler. "+(alone()?"She puts her feet up on the handle.":"Everyone else sits on the ground, near the cooler, for morale.")]):pick(["You sit in the ditch by the side of the road and wait it out. If anybody's been told you're out here, they'll come by.","You wait it out. Nobody bought the cooler, so nobody has anywhere to sit. You stand, with dignity."])); spend(RI(5,10)); thumb(true); if(!S.ceremony && S.t<DEADLINE) maybeEvent(.2); }
   else if(a==="eat"){
-    if(S.snacks<=0){ say(S.bought.cooler?"You open the cooler. It is just the cooler.":"You check your pockets for snacks. There are no snacks. There was never a cooler."); pat(-4); }
+    if(S.snacks<=0){ say(S.bought.cooler?"You open the cooler. It is just the cooler.":"You check your pockets for snacks. There are no snacks. There was never a cooler."); pat(-4); spend(5); }
     else { const n=Math.min(S.snacks,S.party.length), full=hungry(); S.snacks-=n; S.eaten+=n; S.lastAte=S.t; spend(10);
       if(!full){ pat(2); say("You eat "+n+" more snacks. Nobody was hungry. It was something to do with your hands. "+morale()); }
       else { pat(5+Math.round(12*n/S.party.length));
-      say(pick(["You eat "+n+" snacks in a ditch. It feels like a feast. It is Funyuns.","You ration "+n+" snacks like it's the last winter. It is 70 degrees out.","Lunch. "+n+" snacks are consumed with great ceremony. "+(S.party.includes("Sam")?"Sam says grace over a Slim Jim. It's a good grace.":"Someone says grace over a Slim Jim.")])); } }
+      say(pick(["You eat "+n+" snacks in a ditch. It feels like a feast. It is Funyuns.","You ration "+n+" snacks like it's the last winter. "+(S.mile>=FROST?"Past the frost line this seems entirely reasonable.":"Mara is in shirtsleeves."),"Lunch. "+n+" snacks are consumed with great ceremony. "+(S.party.includes("Sam")?"Sam says grace over a Slim Jim. It's a good grace.":"Someone says grace over a Slim Jim.")])); } }
   } else if(a==="rest"){
     const tm=RI(25,35); spend(tm); pat(15); S.rested=true; const pr=pairUp();
-    if(pr){ S.talked[pr.a+pr.b]=1; [pr.a,pr.b].forEach(n=>{ if(n!=="Mara"&&!S.steady.includes(n)) S.steady.push(n); }); if(pr.b==="Heather"&&pr.a==="Travis") S.promise=true; pat(8); say("You rest for "+tm+" minutes. "+pr.t); }
-    else say("You rest for "+tm+" minutes. Nobody talks, and nobody leaves. "+(S.party.length>1?anyone()+" lies flat on the gravel and says \"this is it for me,\" then gets back up.":"Mara hums something. It's the Lantern Room goodnight song. She hasn't thought about it in ten years. She knows every word."));
+    if(pr){
+      S.talked[pr.a+pr.b]=1;
+      for(const name of [pr.a,pr.b]){
+        if(name!=="Mara" && !S.steady.includes(name)) S.steady.push(name);
+      }
+      if(pr.a==="Travis" && pr.b==="Heather") S.promise=true;
+      pat(8);
+      say("You rest for "+tm+" minutes. "+pr.t);
+      if(pr.a==="Sam" && pr.b==="Nadia"){
+        S.evc=[
+          ['Sam writes the oven time for the crawl',()=>{
+            S.pieCredit="time";
+            return '"Thirty-five minutes. Longer in the church oven." Sam folds the slip around the last fork. "You can give them that bit," they tell Nadia. She reads it back, exactly, including the bit about the oven.';
+          }],
+          ['Sam keeps the note with the recipe',()=>{
+            S.pieCredit="book";
+            return '"I\'ll put the time in the next booklet," Sam says. Nadia hands over her pencil. "Thirty-five," she says, and Sam writes forty beside the words CHURCH OVEN. Nadia swaps plates with them. Hers has the better crust.';
+          }]
+        ];
+      }
+    }
+    else say("You rest for "+tm+" minutes. "+(S.party.length>1?"Nobody leaves. "+anyone()+" lies flat on the gravel and says \"this is it for me,\" then gets back up.":"Mara hums something. It's the Lantern Room goodnight song. The tape always drags on the third line. Her voice goes slow there too."));
   } else if(a==="argue"){
     S.argued++; spend(RI(12,20)); const roll=rnd(); const good = argueOdds();
     const who = S.atlas ? "The 1994 road atlas settles it. " : S.party.includes("Nadia") ? "Nadia's diner placemat settles it. " : "";
@@ -519,7 +555,7 @@ function call(who){
   else { say("No minutes, no quarters. You hold the phone to your ear anyway. You hear the hum."); spend(5); return; }
   spend(RI(5,12));
   if(who==="home"){
-    if(S.byPhone){ pat(16); say(S.byPhone+" picks up on the first ring. "+(HIS[S.byPhone]==="her"?"She":"He")+"'s been sitting by Mara's phone the whole time. \"You're doing fine,\" "+S.byPhone+" says, and means it. "+(S.missed>8?"Then: \"47 keeps calling here. I keep saying you're out.\"":"")); return; }
+    if(S.byPhone){ pat(16); say(S.byPhone+" picks up on the first ring. The kettle whistles on Mara's stove. \"You're doing fine,\" "+S.byPhone+" says, and means it. "+(S.missed>8?"Then: \"47 keeps calling here. I keep saying you're out.\"":"")); return; }
     if(S.party.includes("Heather")&&rnd()<.35){ lose("Heather","You call home. Heather's mom answers somehow. She's on her way. Heather's mom came and got her."); return; }
     pat(10); say(pick(["You call home. Mara's mom asks what you had for dinner. You say Funyuns. She says that isn't dinner. You feel better.","You call home. Somebody's dad says he can come get you. Nobody says yes. Nobody says no. You hang up feeling held.","You call home. The answering machine picks up. It's Mara's own voice. Hearing it helps, weirdly."]));
   } else if(who==="47"){
@@ -527,7 +563,7 @@ function call(who){
     say(pick(["Mara dials the old Channel 47 number. It was disconnected in 1997. It rings once. Hold music: the Lantern Room goodnight song, on a slightly stretched tape. \"You're through to the Call-In Line. Please hold. Someone will be with you shortly.\" Nobody is.","Mara calls Channel 47. A recording says she is caller number one. She stays caller number one for six minutes. She hangs up still caller number one.","Channel 47 picks up. \"Call-In Line, putting you through.\" Then the Floor Manager, cheerful: \"Mara! We've got you down for 12:01.\" Mara says she's calling to say no. \"That's all right. The seat's still there.\" There's a pause on the line about as long as it takes to write something down. Click."])+" Missed calls cleared ("+m+"). Nobody will need to pass on a message for a while.");
   } else {
     S.tip=true;
-    say(pick(["You call the Kwik Stop. The clerk says your cooler lid is still on the counter. He will hold it for you.","You call the Kwik Stop to ask how far the mast is. The clerk says \"from here?\"","You call the Kwik Stop. The clerk says the TV in the window still says MARA. He asks if you want him to unplug it. Mara says it's fine. He sounds relieved."])+" Then he says the salt truck just went by headed up and Dale stopped in for coffee. He'll tell anybody else who comes in to look out for you. (Better odds on your next ride.)");
+    say(pick(["You call the Kwik Stop. The clerk says "+(S.bought.cooler?"your cooler lid is still on the counter. He will hold it for you.":"the till is out of ones again. He asks how things are where you are."),"You call the Kwik Stop to ask how far the mast is. The clerk says \"from here?\"","You call the Kwik Stop. The clerk says the TV in the window still says MARA. He asks if you want him to unplug it. Mara says it's fine. He sounds relieved."])+" Then he says the salt truck just went by headed up and Dale stopped in for coffee. He'll tell anybody else who comes in to look out for you. (Better odds on your next ride.)");
   }
 }
 const MESSAGES = [
@@ -538,18 +574,20 @@ const MESSAGES = [
 // past the frost line, Breaking News has you on its list, and a volunteer comes to account for you
 function bnVolunteer(){
   S.bn="asked";
-  S.evc=[["Ride to the fire station",()=>{ S.bn="rode"; const w=RI(55,80); rideTo(R(.8,1.3)); spend(w); S.rides++; pat(-6); return "He takes you up as far as the turnaround, where the procedure is to wait in the cab for the all-clear. Bea pages it through after "+w+" minutes. He thanks her. She thanks the bulletin. Nobody can say what everyone was waiting for. You walk the rest."; }],
-    ["\"We'll walk, thanks\"",()=>{ S.bn="walked"; pat(5); return "\"That's all right,\" he says, and writes it on the back of his hand. \"Bea said to ask where you want us to wait.\" Nobody has ever asked the expedition that. Mara says the mast. He drives on ahead to wait there."; }]];
+  S.evc=[["Take the ride and wait for the all-clear",()=>{ S.bn="rode"; const w=RI(55,80); rideTo(R(.8,1.3)); spend(w); S.rides++; pat(-6); return "He takes you as far as the next pull-off, where the procedure is to wait in the cab for the all-clear. Bea pages it through after "+w+" minutes. He thanks her. She thanks the bulletin. Nobody can say what everyone was waiting for. You walk the rest."; }],
+    [(alone()?"\"I'll walk, thanks\"":"\"We'll walk, thanks\""),()=>{ S.bn="walked"; pat(5); return "\"That's all right,\" he says, and writes it on the back of his hand. \"Bea said to ask where you want us to wait.\" Nobody has ever asked the expedition that. Mara says the mast. He drives on ahead to wait there."; }]];
   say("A pickup with a blue light on the dash pulls alongside. A fire department volunteer leans across. \"Breaking News has "+(alone()?"somebody":S.party.length+" people")+" outside on the upper road,\" he says. \"I'm supposed to get you in to the fire station until the all-clear.\" He says it like he's sorry about it.");
 }
 // a turn's worth of everything that happens on its own
 function tick(){
+  // A timely arrival stands before any turn-end event or departure.
+  if(S.t>=DEADLINE || S.mile>=TOWER){ checkEnd(); return; }
   ring(RI(0, 1+Math.floor(eerie()/2)));
   if(S.t-S.lastAte>150 && S.party.length>1){ pat(-6); if(rnd()<.4) say("Nobody has eaten in "+fmtDur(S.t-S.lastAte)+". The word \"starving\" is used. "+morale()); }
   // unanswered calls get passed along by helpful neighbors; calling 47 back clears them
-  if(S.mile>=6.7 && !S.bn && !S.ceremony && !S.evc && rnd()<.5) bnVolunteer();
-  else if(S.missed>=8 && !S.ceremony && rnd()<.2){ spend(8); pat(-3); say(pick(MESSAGES)()+" Missed calls: "+S.missed+"."); }
-  else if(!S.ceremony) maybeEvent(0);
+  if(S.mile>=FROST && !S.bn && !S.ceremony && !S.evc && rnd()<.5) bnVolunteer();
+  else if(S.missed>=8 && !S.ceremony && !S.evc && rnd()<.2){ spend(8); pat(-3); say(pick(MESSAGES)()+" Missed calls: "+S.missed+"."); }
+  else if(!S.ceremony && !S.evc) maybeEvent(0);
   if(!S.rested) maybeAttrition();
   S.rested=false;
   checkEnd();
@@ -561,8 +599,8 @@ function after(){
 }
 function checkEnd(){
   if(S.ending) return;
-  if(S.mile>=TOWER-0.001 && !S.ceremony){ return endGame(alone()?"alone":"group"); }
   if(S.t>=DEADLINE){ S.t=DEADLINE; return endGame("time"); }
+  if(S.mile>=TOWER-0.001){ if(!S.ceremony) endGame(alone()?"alone":"group"); return; }
   if(!alone() && S.patience<=0) return endGame("patience");
 }
 function continueCeremony(){
@@ -580,10 +618,10 @@ function damStop(how){
     spend(RI(25,35)); pat(14); S.snacks+=6;
     say(vol+" She gives you the tour, warmly, like you're the first visitors in years: the tape library, the phone room where every phone is ringing politely. In each room the PA clicks on and the Floor Manager says a few words about it, glad you could make it. Real mugs, and a plate of cookies she makes you take for the road. Snacks +6.");
     if(has("Nadia")) say("Nadia checks which doors lock from the inside, the way she would on shift. None of them do. She writes that down on her placemat.");
-    say("Every cable in the building runs down one hallway to one rack, labeled in old Dymo tape: GARNET XING RELAY. \"Oh, it all goes out from the mast,\" the PA says helpfully. \"Up at the Crossing. Highest point in the Basin.\"");
-    say(sleuth+" looks at the rack, then out the window at the upper road. The expedition agrees: the real source must be the mast. Nobody wants to say it's another 8.8 miles.");
+    say("Two labels on the transmitter rack, one above the other: TOWN CABLE and GARNET XING RELAY. The volunteer taps the second one. \"That was us. We were past the last bit of cable. Same picture as town, only ours came off the mast.\"");
+    say(sleuth+" looks at the rack, then out the window at the upper road. Eight point eight miles to the second label. It looked shorter in the hallway.");
     if(o.length && rnd()<(sam?.2:.5)){ const p=pick(o); S.seated=p;
-      lose(p, p+" sits down in the chair with "+HIS[p]+" name on it, just to see. It's a good chair. \"Go on,\" "+p+" says, \"I'll catch you up.\" The woman from First Lutheran brings "+(HIS[p]==="her"?"her":"him")+" a coffee."); }
+      lose(p, p+" sits down in the chair with "+pronouns[p].possessive+" name on it, just to see. It's a good chair. \"Go on,\" "+p+" says, \"I'll catch you up.\" The woman from First Lutheran brings "+pronouns[p].object+" a coffee."); }
     else if(sam && o.length) say("The PA starts to say something about the chairs. Sam can tell there's another sentence coming. Sam says thank you for the coffee and has everyone outside before it arrives.");
     say("By the door, Mara tells the PA she isn't staying. \"That's all right,\" it says. \"The seat's still there.\"");
   } else if(how==="phone"){
@@ -596,40 +634,59 @@ function damStop(how){
     say("\"Shall I put you down?\" the PA asks. Mara says yes, to the ride. It's the first thing she's said yes to all week. \"Lovely,\" says the Floor Manager. \"Somebody will be along.\" (Your next two rides are as good as arranged.)");
   } else {
     spend(4);
-    say("Mara doesn't go in. Through the glass, a monitor shows a red light blinking on top of a mast, a timecode running under it: GARNET XING. "+sleuth+" points at it. The expedition agrees: the real source must be the mast.");
+    say("Mara doesn't go in. Through the glass, a monitor shows a red light blinking on top of a mast, a timecode running under it: GARNET XING. "+sleuth+" points at it. The monitor has a better view of the mast than anybody in this parking lot.");
     say("As you go, the lobby phone rings through the propped door. The volunteer from First Lutheran answers it and leans out. \"It's the Floor Manager. Says mind the upper road. It freezes.\" She waves you off, not at all offended on anyone's behalf.");
   }
+  say("Mara takes the pencil she uses for cake orders out of her pocket. On the back of the card she writes NO. Up by the mast she can call from her own phone. She wants her number to come up on the little box on somebody else's desk for a change.");
   checkEnd(); render();
 }
 
 // ---------- endings ----------
+function tapePromiseEnding(atMast){
+  if(has("Travis") && has("Heather")){
+    return atMast
+      ? "Travis walks Heather a little way along the fence and tells her about the tape. Nobody else hears it. He checked."
+      : '"So much for telling me at the top," Heather says. Travis asks if he can come by the bench tomorrow. "Come early," she says. "Before the club."';
+  }
+  if(has("Travis")){
+    return 'Travis has been saving the first sentence for Heather. He nearly says it to Mara. Then he asks when the repair bench opens tomorrow.';
+  }
+  if(has("Heather")){
+    return 'Heather finds a pencil behind her ear. On the back of her hand she writes ASK TRAVIS. She leaves room underneath, out of habit, then pulls her sleeve over it.';
+  }
+  return 'Mara remembers Heather saying, "Tell me at the top." She still has no idea what Travis was going to say. She keeps it that way.';
+}
+
 function endGame(kind){
   S.screen="ending"; const L=[]; let title="";
-  const names=S.party.filter(p=>p!=="Mara");
-  const seated = S.seated ? " "+S.seated+" is still down there in "+HIS[S.seated]+" chair. The Floor Manager says "+(HIS[S.seated]==="her"?"she":"he")+" looks very comfortable." : "";
+  const names=others();
+  const daylight=START_CLOCK+S.t<19*60+20;
+  const seated = S.seated ? " "+S.seated+" is still down there in "+pronouns[S.seated].possessive+" chair. The Floor Manager says "+pronouns[S.seated].looks+" very comfortable." : "";
   const waiting = S.bn==="walked" ? "The fire department pickup is parked by the mast fence with the engine running, where Mara said. Through the fire station window the slate on 47 changes to ALL ACCOUNTED FOR." : "";
   const booked = S.damHow==="ride" ? " The run sheet had you down for the ride up. It has you down for 12:01, too." : "";
   if(kind==="group"){
     title="THE RELAY MAST";
     L.push("You have reached THE RELAY MAST above the Garnet Crossing fire station. 10.2 miles from Bellweather. It is "+fmtClock(clockMin())+". It is the highest point in the Basin, and it is cold.");
-    L.push("Both cell phones get a signal at once, for the first time all day. One buzzes with nothing. Mara's rings.");
+    L.push("Mara watches her phone find two bars. She has the old number dialed before it gets a chance to ring.");
     L.push("It's Channel 47. Hold music: the Lantern Room goodnight song on a stretched tape. \"Someone will be with you shortly.\" Then the Floor Manager, delighted: \"Mara! You found a signal. Just confirming your seat at the studio, 12:01. And thanks for bringing the others.\""+seated+booked);
     L.push("Mara says no. It's what she walked ten miles up to say. \"That's all right,\" the Floor Manager says warmly. \"The seat's still there.\" There is a pause on the line about as long as it takes to write it down. That's worse than an argument.");
-    if(S.party.includes("Sam")) L.push("Sam holds up a hand. He can tell there's another sentence coming. Everyone waits on the cold hill. \"Mind the upper road on the way down,\" the Floor Manager says at last. \"It freezes.\" Click.");
+    if(S.party.includes("Sam")) L.push("Sam holds up a hand. They can tell there's another sentence coming. Everyone waits on the cold hill. \"Mind the upper road on the way down,\" the Floor Manager says at last. \"It freezes.\" Click.");
     const fixer=S.party.includes("Heather")?"Heather":S.party.includes("Travis")?"Travis":names[0];
     L.push("There's a breaker box on the mast fence. "+fixer+" flips it. The red light goes out. Across the road, through the fire station window, the TV stays on 47. Color bars, then the weather loop. Bea comes out in her slippers and flips the breaker back on. \"Planes,\" she says.");
-    L.push("From up here you can see the whole valley. Bellweather is a few porch lights. Below the dam, every window of the main building is lit. "+names[0]+" starts counting the windows and stops.");
+    L.push("From up here you can see the whole valley. "+(daylight?"Bellweather is a handful of roofs.":"Bellweather is a few porch lights.")+" Below the dam, every window of the main building is lit. "+names[0]+" starts counting the windows and stops.");
     L.push(S.party.includes("Travis")?"Travis lives four minutes from here. He says he'll put the kettle on. Bea at the fire station already has. \"They said you'd be up,\" she says. She doesn't say who, and Travis doesn't ask, which is the first time all day he hasn't checked who else was listening.":"Bea at the fire station has the kettle on. \"They said you'd be up,\" she says. She doesn't say who.");
     if(waiting) L.push(waiting);
-    if(S.promise && has("Travis") && has("Heather")) L.push("Travis walks Heather a little way along the fence and tells her about the tape. Nobody else hears it. He checked.");
     if(S.byPhone) L.push("Back in Bellweather, "+S.byPhone+" is still sitting by Mara's kitchen phone. At 12:01 it rings. "+S.byPhone+" lets it.");
-    if(S.photos) L.push("The disposable camera has "+(27-S.photos)+" exposures left. Somebody takes one of the whole expedition under the mast. Weeks later the drugstore prints it. Everyone looks exhausted and proud. It is the only photo on the roll that isn't a fence.");
+    if(S.camera && S.photos<27){
+      S.photos++;
+      L.push("Bea takes a picture of everyone who made it up. Weeks later the drugstore prints it. Everyone looks exhausted and proud. The red light comes out as a speck of dust over somebody's ear.");
+    }
   } else if(kind==="alone"){
     title="THE RELAY MAST";
     L.push("Mara has reached THE RELAY MAST alone. 10.2 miles from Bellweather, above the Garnet Crossing fire station. It is "+fmtClock(clockMin())+".");
-    L.push("Her phone finds a signal for the first time all day. It rings before she can look at the bars.");
+    L.push("Her phone finds a signal for the first time all day. Mara dials the old number. All week it has been the other way around.");
     L.push("Hold music. The Lantern Room goodnight song. She knows every word. \"You're through to Channel 47. Someone will be with you shortly.\" Nobody is.");
-    L.push("Across the road, Bea has the fire station TV on for the weather loop, the way the fire station always does. The weather loop stops. A voice exactly like Jo Hartley's says, \"Hello, Mara. Lovely night up there. We kept the light on.\" It is not Jo Hartley. Bea turns it up for her, kindly, and goes back inside. Down the valley, below the dam, every window of the main building is lit."+(S.seated?" "+S.seated+" is still down there in "+HIS[S.seated]+" chair. \"Very comfortable,\" the voice says. \"We're keeping "+HIS[S.seated]+" coffee warm.\"":""));
+    L.push("Across the road, Bea has the fire station TV on for the weather loop, the way the fire station always does. The weather loop stops. A voice exactly like Jo Hartley's says, \"Hello, Mara. Lovely "+(daylight?"day":"night")+" up there. We kept the light on.\" It is not Jo Hartley. Bea turns it up for her, kindly, and goes back inside. Down the valley, below the dam, every window of the main building is lit."+(S.seated?" "+S.seated+" is still down there in "+pronouns[S.seated].possessive+" chair. \"Very comfortable,\" the voice says. \"We're keeping "+pronouns[S.seated].possessive+" coffee warm.\"":""));
     if(waiting) L.push(waiting);
     L.push("Mara says no anyway. Out loud, to a fire station TV, at the top of the Basin, with full bars. \"That's all right,\" it says. \"The seat is still there.\" The hold music keeps playing in her hand.");
     L.push("Back in Bellweather, the woman at the TV shop is touching up tonight's listing in her window. Under FRONT ROW - MARA, she adds: (SEAT HELD). Nobody asked her to. Well. Somebody called.");
@@ -644,19 +701,41 @@ function endGame(kind){
     L.push(S.byPhone ? "At 12:01 AM, Mara's kitchen phone rings. "+S.byPhone+" is still sitting by it and gets it first. \"It's for you. It's just music.\" "+S.byPhone+" listens a while longer, then hangs up for her, gently. Missed calls from 47: "+S.missed+"."
       : "At 12:01 AM, Mara's kitchen phone rings. Her mom gets it. \"It's for you, hon. It's just music.\" She listens a while longer. \"It's nice music.\" Missed calls from 47: "+S.missed+".");
   } else {
-    title="CHANNEL 47 HAS SIGNED ON";
-    L.push("It is 12:01 AM. You are "+fmtMi(S.mile)+" from Bellweather and "+fmtMi(TOWER-S.mile)+" from the mast.");
-    L.push(S.mile>DAM?"Behind you, below the dam, the main building's lights are on. Up ahead the red light on the mast blinks. You are, technically, in the middle of the broadcast.":(S.mile>=DAM?"The main building is right there, lights on, chairs out. Nobody brings up the mast.":"The main building is still up ahead, lights on, chairs out. Nobody brings up the mast."));
-    L.push("In every lit window you can see, the TV is already on 47. A voice exactly like Jo Hartley's says good evening to Mara by name. A minute later it is off the air.");
+    title="THE REUNION IS ON THE AIR";
+    L.push("It is 12:01 AM. "+(S.mile>=TOWER?"Mara reaches the mast fence as the first notes of the reunion come from the fire station TV.":"You are "+fmtMi(S.mile)+" from Bellweather and "+fmtMi(TOWER-S.mile)+" from the mast."));
+    if(S.mile<TOWER) L.push(S.mile>DAM?"Behind you, below the dam, the main building's lights are on. Up ahead the red light on the mast blinks. You are, technically, in the middle of the broadcast.":(S.mile>=DAM?"The main building is right there, lights on, chairs out. Nobody brings up the mast.":"The main building is still up ahead, lights on, chairs out. Nobody brings up the mast."));
+    L.push("In every lit window you can see, the TV is already on 47. A voice exactly like Jo Hartley's says good evening to Mara by name. A minute later the weather loop comes back.");
     L.push(alone()?"Mara walks home. Every payphone she passes is quiet now. It is somehow worse.":"Everyone walks home. It takes "+fmtDur(Math.round(S.mile*18))+". Nobody brings it up again for about a week.");
     L.push("In the morning there's a message on Mara's machine. It is eleven minutes of hold music, then: \"Someone will be with you shortly.\"");
   }
+  if(S.promise) L.push(tapePromiseEnding(kind==="group" || kind==="alone"));
+  if(S.pieCredit==="time") L.push('Next Friday the crawl says 35 MINUTES. LONGER IN CHURCH OVEN. Nadia phones Sam in time for the repeat. They watch for their favorite line.');
+  if(S.pieCredit==="book") L.push("Next supper Nadia opens the booklet to the amended oven time. Beside Sam's name there is a thumbprint in butter, right where she left it.");
   S.ending={kind,title,lines:L,rank:rank(kind)}; S.gallery=keepRecord();
   render();
 }
 // ranks on file, kept in this browser only
 const RANKS=[["Regional Legends (Unconfirmed)","at the mast"],["The Ones Who Got Signal","at the mast"],["Guest of the Program","at the mast"],["Almost Somebody","at 12:01"],["Late, Spiritually and Literally","at 12:01"],["Upper Road Survivors (Pending)","on the walk home"],["County Road Veterans","on the walk home"],["People Who Went Outside","on the walk home"]];
-function loadRecord(){ try{ const g=JSON.parse(localStorage.getItem("tmu-record")||"null"); if(g&&g.ranks) return g; }catch(e){} return {ranks:{},runs:0,best:null}; }
+function loadRecord(){
+  const record={ranks:{},runs:0,best:null};
+  let saved;
+  try{ saved=JSON.parse(localStorage.getItem("tmu-record")); }catch{ return record; }
+  if(!saved || typeof saved!=="object") return record;
+  for(const [rank] of RANKS){
+    const count=saved.ranks?.[rank];
+    if(Number.isSafeInteger(count) && count>0){
+      record.ranks[rank]=count;
+      record.runs+=count;
+    }
+  }
+  if(Number.isSafeInteger(saved.runs)) record.runs=Math.max(record.runs,saved.runs);
+  const b=saved.best;
+  if(b && Number.isFinite(b.mile) && b.mile>=0 && b.mile<=TOWER &&
+     Number.isInteger(b.n) && b.n>=1 && b.n<=ROSTER.length &&
+     Number.isFinite(b.t) && b.t>=0 && typeof b.clock==="string" &&
+     Number.isSafeInteger(b.seed) && b.seed>0) record.best=b;
+  return record;
+}
 function keepRecord(){
   const g=loadRecord(), E=S.ending; g.runs++; g.ranks[E.rank]=(g.ranks[E.rank]||0)+1;
   const me={mile:S.mile,n:S.party.length,t:S.t,clock:fmtClock(clockMin()),rank:E.rank,seed:S.seed};
@@ -673,14 +752,14 @@ function recordText(){
     "Made it: "+(made?S.party.join(", "):"nobody"),
     "Lost: "+(S.lost.length?S.lost.map(l=>l.n+" at "+(l.mile<1?Math.round(l.mile*1760)+" yd":fmtMi(l.mile))).join(", "):"nobody"),
     "Rides "+S.rides+(S.wrongWay?" ("+S.wrongWay+" to Morrow Flat)":"")+" | Snacks "+S.eaten+" | Longest wait "+S.longestWait+" min | Missed calls from 47: "+S.missedTotal];
-  if(S.chosen.includes("Devon")) L.push("Devon's notebook, last entry: \""+fmtClock(clockMin())+". "+LANDMARKS[S.reached].short.charAt(0)+LANDMARKS[S.reached].short.slice(1).toLowerCase()+".\" Underlined.");
+  if(has("Devon")) L.push("Devon's notebook, last entry: \""+fmtClock(clockMin())+". "+LANDMARKS[S.reached].short.charAt(0)+LANDMARKS[S.reached].short.slice(1).toLowerCase()+".\" Underlined.");
   L.push("The seat is still there.");
   return L.join("\n");
 }
 function share(){
-  const txt=recordText();
-  const say2=m=>{ const st=document.getElementById("copystat"); if(st) st.textContent=m; };
-  const fallback=()=>{ S.showRec=true; render(); const ta=document.getElementById("rectext"); if(ta){ ta.focus(); ta.select(); } say2("The clipboard isn't answering. The record is selected above. Copy it by hand."); };
+  const expedition=S, txt=recordText();
+  const say2=m=>{ const st=document.getElementById("copystat"); if(st && S===expedition) st.textContent=m; };
+  const fallback=()=>{ if(S!==expedition || S.screen!=="summary") return; S.showRec=true; render(); const ta=document.getElementById("rectext"); if(ta){ ta.focus(); ta.select(); } say2("The clipboard isn't answering. The record is selected above. Copy it by hand."); };
   try{ if(!navigator.clipboard||!navigator.clipboard.writeText) return fallback();
     navigator.clipboard.writeText(txt).then(()=>say2("Copied. Paste it wherever people will believe you."),fallback); }
   catch(e){ fallback(); }
@@ -746,20 +825,20 @@ function render(){
   let h="", live="";
   if(S.screen==="title"){
     const g=loadRecord(), got=RANKS.filter(r=>g.ranks[r[0]]).length;
-    h+='<h1>TEN MILES UP</h1><p class="sub">An expedition to wherever Channel 47 is coming from. Bellweather Basin, the mid-2000s.</p>';
-    h+='<div class="panel story"><p>Channel 47 went off the air in 1997, before <i>The Lantern Room</i> could say goodbye. Last week, at 12:01 AM, it signed back on and said good evening to Mara by name. Since then her phone keeps ringing. When she picks up, it is hold music.</p>';
+    h+='<h1>TEN MILES UP</h1><p class="sub">An expedition to wherever Channel 47 is coming from. Bellweather Basin, the 2000s.</p>';
+    h+='<div class="panel story"><p>In 1997 a broadcaster bought the cable company. Channel 47 was one of dozens of stations in the sale. It went dark before <i>The Lantern Room</i> could say goodbye. Last week, at midnight, the station signed back on and said good evening to Mara by name. At 12:01 her kitchen phone rang. Hold music. The phone has been ringing all week.</p>';
     h+='<p>Mara has said no to the reunion. Then a card came in the mail, no stamp: <i>We saved your seat. Bring the others.</i> So she is going out there to say no in person, and she is bringing the others.</p>';
-    h+='<p>The crew meet at the laundromat that used to be the town studio. The set over the dryers says good morning to each of them by name. The studio everybody means now is the main building, out past the last houses below the low dam, with its lights on. Devon thinks the signal goes out from somewhere higher. Travis lives up in Garnet Crossing and has a bad feeling about this.</p><p>There is one car between the six of you. It is Nadia\'s, and it is in pieces on Heather\'s repair bench. Two of you have cell phones. Neither gets a signal this side of Garnet Crossing. This may be the longest journey any of you have ever undertaken.</p>';
-    h+='<p class="sub">Sign-on is <b>12:01 AM</b>. Say no before then.</p></div>';
+    h+='<p>The crew meet at the laundromat. Jo used to make the show in a little room behind the cable counter here. The set over the dryers says good morning to each of them by name. The studio everybody means now is the main building, out past the last houses below the low dam, with its lights on. Devon thinks the signal goes out from somewhere higher. Travis lives up in Garnet Crossing and has a bad feeling about this.</p><p>There is one car between the six of you. It is Nadia\'s, and it is in pieces on Heather\'s repair bench. Two of you have cell phones. Neither gets a signal this side of Garnet Crossing. This may be the longest journey any of you have ever undertaken.</p>';
+    h+='<p class="sub">The reunion is booked for <b>12:01 AM</b>. Say no before then.</p></div>';
     h+='<div class="choices">'+btn("1","Begin the expedition"+hint("a new day, whatever the weather loop says"),"start",false,' id="btn-start"')+btn("2","Today\'s road"+hint("day #"+todayNum()+". Same day for everyone, so you can compare"),"daily",false,' id="btn-daily"')+'</div>';
-    h+='<div class="seedrow"><label class="sr" for="seedin">Day number</label><input id="seedin" inputmode="numeric" autocomplete="off" placeholder="day #" maxlength="9"><button type="button" class="btn" data-action="seed">Walk a friend\'s day number</button></div>';
+    h+='<div class="seedrow"><label class="sr" for="seedin">Day number</label><input id="seedin" inputmode="numeric" autocomplete="off" placeholder="day #" aria-describedby="seederr"><button type="button" class="btn" data-action="seed">Walk a friend\'s day number</button></div><p id="seederr" role="alert"></p>';
     if(g.runs) h+='<p class="sub">Expeditions on file: '+g.runs+'. Ranks found: '+got+' of '+RANKS.length+'. Best: '+esc(bestLine(g.best))+'.</p>';
   } else if(S.screen==="party"){
     h+='<h2>WHO IS COMING</h2><p class="sub">Choose your expedition. Each person brings $8. A big group walks slower, gets fewer rides and has more people to lose. Mara is not optional.</p>';
     h+='<div class="panel daybox"><b>DAY #'+S.seed+': '+esc(S.day.name)+'</b><br><span class="sub">The weather loop on 47 this morning. '+esc(S.day.note)+'</span></div><div class="party">';
     ROSTER.forEach((r,i)=>{ const on=S.chosen.includes(r.n);
-      h+='<button type="button" data-key="'+(i+1)+'" data-action="toggle:'+r.n+'" aria-pressed="'+on+'"'+(r.n==="Mara"?' aria-disabled="true"':'')+'><b>'+r.n+'</b><small>'+esc(r.d)+'</small><small class="perk">'+esc(r.p)+'</small></button>'; });
-    h+='</div><div class="choices">'+btn("0","Meet at the laundromat ("+S.chosen.length+" people, $"+S.chosen.length*8+")","toshop",false,' id="btn-toshop" class="wide"')+'</div>';
+      h+='<button type="button" data-key="'+(i+1)+'" data-action="toggle:'+r.n+'" aria-pressed="'+on+'"'+(r.n==="Mara"?' disabled':'')+'><b>'+r.n+'</b><small>'+esc(r.d)+'</small><small class="perk">'+esc(r.p)+'</small></button>'; });
+    h+='</div><div class="choices">'+btn("0","Meet at the laundromat ("+S.chosen.length+(S.chosen.length===1?" person":" people")+", $"+S.chosen.length*8+")","toshop",false,' id="btn-toshop" class="wide"')+'</div>';
   } else if(S.screen==="shop"){
     h+='<h2>THE KWIK STOP</h2><p class="sub">Two doors down from the laundromat. Provision for the long haul. Funds: <b>$'+S.cash+'</b>. Snacks '+S.snacks+' / Card '+S.minutes+' min.</p>';
     h+='<div class="testcard"><i style="background:#c0c0c0"></i><i style="background:#c0c000"></i><i style="background:#00c0c0"></i><i style="background:#00c000"></i><i style="background:#c000c0"></i><i style="background:#c00000"></i><i style="background:#0000c0"></i></div><div class="tcname">MARA</div>';
@@ -778,9 +857,9 @@ function render(){
     const c=S.ceremony;
     if(c && c.stop){
       h+=story();
-      h+='<div class="ceremony">You have reached THE MAIN BUILDING.<br>The studio. The real one.<br>'+esc(morale())+'</div>';
-      h+='<p>Out past the last houses, below the low dam, Channel 47\'s main building has every light on. The front door is propped open with a cinder block, the way you\'d leave it for a delivery.</p>';
-      h+='<p>Through the glass you can see the big studio: rows and rows of folding chairs, one for every child who ever wrote in, names on masking tape. MARA is in the front row. Everybody else\'s are in there somewhere.</p>';
+      h+='<div class="ceremony">You have reached THE MAIN BUILDING.<br>The big studio. There was always parking.<br>'+esc(morale())+'</div>';
+      h+='<p>Out past the last houses, below the low dam, Channel 47\'s main building has every light on. The local news anchors used to read the evening news here. Mara remembers an ad for chest freezers that always ran before the weather. The front door is propped open with a cinder block, the way you\'d leave it for a delivery.</p>';
+      h+='<p>Through the glass you can see the big studio, rows and rows of folding chairs, one for every child who ever wrote in, names on masking tape. MARA is in the front row, in block capitals large enough to read from outside.</p>';
       h+='<p>The PA over the door clicks on. "Come in, come in. Coffee\'s on." It\'s the Floor Manager. It sounds genuinely glad.</p>';
       h+='</div><div class="choices c4">'+
         btn("1",'Go in and look around'+hint("about 30 min. Coffee, cookies, morale. The chairs have names on them"+(has("Sam")?"; Sam will keep an ear out":"")),"dam:in",false,' id="btn-dam-in"')+
@@ -805,10 +884,10 @@ function render(){
       const ph=here()&&here().phone, tO=rideOdds(false), wO=rideOdds(true), wd=walkDist(), pr=pairUp();
       h+='</div><div class="choices c4">'+
         btn("1","Thumb a ride"+hint(oddsWord(tO)+(onRoad()?"":". Hardly anybody drives up here")+(S.tip?". The clerk put the word out":"")+(S.booked?". The run sheet has you down":"")),"thumb")+
-        btn("2","Walk"+hint("about "+(.53*wd).toFixed(1)+" mi, 20 min"+(S.mile>=6.7&&!S.mittens?". Cold":"")),"walk")+
+        btn("2","Walk"+hint("about "+(.53*wd).toFixed(1)+" mi, 20 min"+(S.mile>=FROST&&!S.mittens?". Cold":"")),"walk")+
         btn("3","Wait it out"+hint("35 min sitting. "+oddsWord(wO)+", and only people 47 called"),"wait")+
         btn("4",(ph?"Use the payphone":"Payphone")+hint(ph?S.minutes+" card min, "+S.missed+" missed calls":"none here"),"phone",!ph)+
-        btn("5","Eat ("+S.snacks+")"+hint(S.snacks<=0?(S.bought.cooler?"it's just the cooler":"no snacks"):hungry()?"morale, 10 min":"nobody's hungry yet"),"eat")+
+        btn("5","Eat ("+S.snacks+")"+hint(S.snacks<=0?(S.bought.cooler?"check the empty cooler, 5 min":"check your pockets, 5 min"):hungry()?"morale, 10 min":"nobody's hungry yet"),"eat")+
         btn("6","Rest"+hint(pr?"+morale, 30 min. "+pr.a+" and "+pr.b+" might finally talk":"+morale, 30 min. Nobody leaves while lying down"),"rest")+
         btn("7","Argue about the route"+hint(alone()?"nobody to argue with":oddsWord(argueOdds())+" on a shortcut"+(S.atlas?" (atlas)":has("Nadia")?" (placemat)":"")),"argue",alone())+
         btn("8","Push on to "+esc(nextL().short.toLowerCase())+hint("walk until something happens"),"push")+
@@ -857,11 +936,19 @@ function handle(a){
   if(!a) return;
   if(a==="start"){ startDay(100000+Math.floor(Math.random()*900000)); }
   else if(a==="daily"){ startDay(todayNum()); }
-  else if(a==="seed"){ const v=parseInt((document.getElementById("seedin")||{}).value,10); if(!(v>0)){ const i=document.getElementById("seedin"); if(i){ i.focus(); i.placeholder="numbers only"; } return; } startDay(v); }
+  else if(a==="seed"){
+    const input=document.getElementById("seedin"), day=input.value.trim();
+    if(!/^\d{1,9}$/.test(day) || Number(day)===0){
+      input.setAttribute("aria-invalid","true");
+      document.getElementById("seederr").textContent="Enter a day number from 1 to 999999999.";
+      input.focus(); return;
+    }
+    startDay(Number(day));
+  }
   else if(a.startsWith("toggle:")){ const n=a.slice(7); if(n!=="Mara"){ S.chosen = S.chosen.includes(n)?S.chosen.filter(x=>x!==n):S.chosen.concat(n); S.chosen=ROSTER.map(r=>r.n).filter(x=>S.chosen.includes(x)); } }
   else if(a==="toshop"){ S.party=S.chosen.slice(); S.cash=S.party.length*8; S.screen="shop"; S.story=[]; }
   else if(a.startsWith("buy:")){ const it=SHOP.find(x=>x.id===a.slice(4)); if(it&&S.cash>=it.cost){ S.cash-=it.cost; it.buy(); S.bought[it.id]=(S.bought[it.id]||0)+1; S.story=["Purchased: "+it.label+". The clerk nods like he's seen people off before."]; } }
-  else if(a==="depart"){ S.screen="travel"; S.story=[]; say(LANDMARKS[0].line); say("The expedition leaves Mara's house, collects itself at the laundromat and sets out at "+fmtClock(START_CLOCK)+" with "+S.party.length+" people, "+S.snacks+" snacks, $"+S.cash+" and "+S.minutes+" phone minutes. On the weather loop: "+S.day.name+". Mara's mom waves from the end of the street."); maybeAttrition(); }
+  else if(a==="depart"){ S.screen="travel"; S.story=[]; say(LANDMARKS[0].line); say("The expedition leaves Mara's house, collects itself at the laundromat and sets out at "+fmtClock(START_CLOCK)+" with "+S.party.length+(alone()?" person, ":" people, ")+S.snacks+" snacks, $"+S.cash+" and "+S.minutes+" phone minutes. On the weather loop: "+S.day.name+". Mara's mom waves from the end of the street."); maybeAttrition(); }
   else if(a==="continue"){ continueCeremony(); return; }
   else if(a.startsWith("dam:")){ if(S.ceremony&&S.ceremony.stop) damStop(a.slice(4)); return; }
   else if(a.startsWith("ev:")){ const o=S.evc&&S.evc[+a.slice(3)]; if(!o) return; S.evc=null; S.story=[]; say(o[1]()); checkEnd(); }
@@ -875,24 +962,41 @@ function handle(a){
 }
 // keep keyboard focus where the player was, so Tab users aren't thrown back to the top each turn
 let viaKey=false;
-function refocus(a,was){
+function refocus(a,was,previousScreen){
+  if(previousScreen!==S.screen){
+    const heading=app.querySelector('h2') || app;
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    window.scrollTo({top:0});
+    return;
+  }
   if(!was) return;
   const sel='button[data-action]:not(:disabled)';
   const b=(a&&app.querySelector('button[data-action="'+a+'"]:not(:disabled)'))||app.querySelector('.choices '+sel)||app.querySelector(sel);
   if(b) b.focus({preventScroll:true});
 }
-function go(b){ const a=b.dataset.action, was=viaKey||app.contains(document.activeElement); viaKey=false; handle(a); if(a!=="share") refocus(a,was); }
+function go(button){
+  const action=button.dataset.action, previousScreen=S.screen;
+  const hadFocus=viaKey || app.contains(document.activeElement);
+  viaKey=false;
+  handle(action);
+  if(action!=="share" && !(action==="seed" && S.screen==="title")) refocus(action,hadFocus,previousScreen);
+}
 app.addEventListener("click",e=>{ const b=e.target.closest("button[data-action]"); if(!b||b.disabled) return; go(b); });
+app.addEventListener("input",e=>{
+  if(e.target.id!=="seedin") return;
+  e.target.removeAttribute("aria-invalid"); document.getElementById("seederr").textContent="";
+});
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   const tg=e.target, typing=tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA");
-  if(typing){ if(e.key==="Enter"&&tg.id==="seedin"){ e.preventDefault(); handle("seed"); } return; }
+  if(typing){ if(e.key==="Enter"&&tg.id==="seedin"){ e.preventDefault(); if(!e.repeat) go(app.querySelector('[data-action="seed"]')); } return; }
   const k=e.key;
+  if(k!=="Enter" && k!==" " && !/^[0-9]$/.test(k)) return;
+  if(e.repeat){ e.preventDefault(); return; }
   if(k==="Enter"||k===" "){ if(tg&&tg.tagName==="BUTTON") return; const only=app.querySelectorAll("button[data-action]:not(:disabled)"); if(only.length===1){ e.preventDefault(); viaKey=true; only[0].click(); } return; }
   const b=app.querySelector('button[data-key="'+k+'"]:not(:disabled)'); if(b){ e.preventDefault(); viaKey=true; b.click(); }
 });
-// missed calls climb on their own, in real time
-setInterval(()=>{ if(S&&S.screen==="travel"&&!document.hidden){ ring(1); const el=document.getElementById("missed"); if(el){ el.textContent=S.missed; el.classList.remove("ping"); void el.offsetWidth; el.classList.add("ping"); } } },25000);
 // theme toggle
 const root=document.documentElement, tb=document.getElementById("themebtn");
 try{ const t=localStorage.getItem("tmu-theme"); if(t) root.dataset.theme=t; }catch(e){}
